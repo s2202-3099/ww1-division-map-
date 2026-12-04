@@ -1,0 +1,7 @@
+template/node_modules/
+template/package-lock.json
+scripts/gaz.pkl
+scripts/__pycache__/
+front/__pycache__/
+gaz/postal/
+gaz/gaz.pkl

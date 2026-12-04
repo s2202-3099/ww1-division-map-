@@ -1,0 +1,44 @@
+"""テンプレート＋データ → docs/（GitHub Pages で配信する一式）"""
+import os, json, shutil, collections
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+t = open(ROOT + '/template/template.html', encoding='utf-8').read()
+data = open(ROOT + '/data/data.json', encoding='utf-8').read()
+D = json.loads(data)
+divs = [d for d in D['divs'] if d['t'] != 'hq']
+by_nat = collections.Counter(D['nats'][d['nt']][1] for d in divs)
+nat_txt = '、'.join(f'{k}{v}' for k, v in by_nat.most_common())
+
+ABOUT = f'''
+  <p>第一次世界大戦（1914年8月〜1918年11月）の各国の陸軍の師団について、師団の概略の所在と上級部隊を日ごと・月ごとにたどれるようにしたものです。日本陸軍版（rikugun-shidan-map）・ドイツ軍版（wehrmacht-division-map, 1935〜45年）と同じ仕組みで作っています。いまは{len(divs)}個（{nat_txt}）を収めています。フランス・イギリス・アメリカ・ロシア・オーストリア＝ハンガリー・オスマン帝国の師団は、典拠を取り込みしだい加えます。</p>
+  <p><b>地図</b>は年月スライダーの時点の所在、<b>立体</b>は地図を床に置いて時間を上へ積み上げた時空図で、線の一本が一個師団の軌跡です。印と線の色は国を表します。<b>一覧</b>から師団を選ぶと、所在と上級部隊の推移が出ます。</p>
+  <p><b>ドイツ軍の典拠</b>は、米国陸軍省が1920年に出した『Histories of Two Hundred and Fifty-One Divisions of the German Army which Participated in the War (1914–1918)』です。米海外派遣軍（AEF）総司令部情報部の記録をもとに、ドイツ軍の師団ごとに年ごとの経過を文章で書いたもので、Project Gutenberg の校正済みの本文（電子書籍55620番）を用いました。本文の日付（「8月15日」「9月の初め」「月末」など）と地名を機械的に拾って並べたため、取りこぼしや読み違いがあります。地名は本文の地域見出し（「CHAMPAGNE」「SOMME」「RUSSIA」など）の代表点の近くで地名辞典（GeoNames）から引き、引けない段落は見出しの地域の代表点に置いています。日付のない文から拾った所在は、前後の日付の間に均して並べました。連合国の情報部から見た記録なので、ドイツ側の公式記録とは食い違うことがあります。</p>
+  <p><b>上級部隊</b>は、ドイツ軍については1914年8月の動員時の軍団・軍だけを載せています（一般的な戦史による）。251 Divisions の本文には軍団・軍への隷属がほとんど書かれていないためで、1914年11月以降は「上級部隊の記録なし」としています。開戦前（1914年1〜7月）の常設師団は、平時の師団司令部の所在地に置いています。</p>
+  <p><b>勢力圏と前線</b>は、中央同盟国（ドイツ・オーストリア＝ハンガリー・オスマン帝国・ブルガリア）の本国と占領地、西部戦線・東部戦線・イタリア戦線・マケドニア戦線の前線を、主な時点ごとに手で引いた線とその間の補間による概略で描いています。国の形は historical-basemaps（A. Ourednik、GPL-3.0）の1914年の世界図をもとにしています。中東（メソポタミア・パレスチナ・ヒジャーズ・アルメニア）は、連合国が取った範囲をオスマン帝国の領域から抜いて示しています。<b>包囲・孤立</b>した要塞と橋頭堡（プシェミシル、クート・アル＝アマラ、ガリポリ、メディナ、リガ橋頭堡など）は赤い破線で囲みました。</p>
+  <p><b>作戦・戦闘</b>は __NE__ 件を載せています。参加した部隊は、その期間に地点の近くにいた部隊を自動で拾ったもので、関わっていない部隊が混じることがあります。</p>
+  <p>所在・前線とも概略で、誤りを含む可能性があります。研究に使う場合は原典で確認してください。</p>
+  <p>主な出典：U.S. War Department, <i>Histories of Two Hundred and Fifty-One Divisions of the German Army which Participated in the War (1914–1918)</i>, Washington, 1920（Project Gutenberg #55620）。地名の座標は GeoNames。作戦・戦闘の期間と経過は一般的な戦史によります。</p>
+'''
+t = t.replace('__ABOUT__', ABOUT)
+t = t.replace('const DATA=__DATA__;', 'const DATA=window.DATA;').replace('const LAND="__LAND__";', '').replace('__NE__', str(len(D['events'])))
+t = t.replace('<script>__THREE__</script>',
+              '<script src="three.min.js"></script><script src="land.js"></script><script src="borders.js"></script><script src="land10.js" defer></script><script src="front.js"></script><script src="data.js"></script>')
+t = t.replace('<meta charset="utf-8">', '<meta charset="utf-8"><link rel="icon" href="data:,">', 1)
+OG = ('<meta name="description" content="第一次世界大戦の各国の師団の所在と上級部隊を、1914年から1918年まで地図・時空キューブ・編制図でたどる。">'
+      '<meta property="og:title" content="第一次世界大戦 師団所在図 1914–1918"><meta property="og:type" content="website">'
+      '<meta property="og:description" content="師団の所在、勢力圏と前線、包囲された要塞を地図と時空キューブで。">'
+      '<meta name="twitter:card" content="summary_large_image">')
+t = t.replace('</title>', '</title>' + OG, 1)
+assert '__' not in t.replace('__proto__', ''), [x for x in ('__ABOUT__', '__N__', '__NE__') if x in t]
+os.makedirs(ROOT + '/docs', exist_ok=True)
+open(ROOT + '/docs/index.html', 'w', encoding='utf-8').write(t)
+open(ROOT + '/docs/land.js', 'w').write('window.LAND="' + open(ROOT + '/template/land.txt').read() + '";')
+open(ROOT + '/docs/borders.js', 'w').write('window.BORDERS="' + open(ROOT + '/template/borders.txt').read() + '";')
+open(ROOT + '/docs/land10.js', 'w').write('window.LAND10="' + open(ROOT + '/template/land10.txt').read() + '";')
+open(ROOT + '/docs/data.js', 'w', encoding='utf-8').write('window.DATA=' + data + ';')
+open(ROOT + '/docs/front.js', 'w', encoding='utf-8').write('window.FRONT=' + open(ROOT + '/front/front.json', encoding='utf-8').read() + ';')
+_t = ROOT + '/template/node_modules/three/build/three.min.js'
+if os.path.exists(_t):
+    shutil.copy(_t, ROOT + '/docs/three.min.js')
+open(ROOT + '/docs/.nojekyll', 'w').write('')
+print(len(t), len(divs))

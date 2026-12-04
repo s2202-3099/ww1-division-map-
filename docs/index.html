@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>第一次世界大戦 師団所在図 1914–1918</title><meta name="description" content="第一次世界大戦の各国の師団の所在と上級部隊を、1914年から1918年まで地図・時空キューブ・編制図でたどる。"><meta property="og:title" content="第一次世界大戦 師団所在図 1914–1918"><meta property="og:type" content="website"><meta property="og:description" content="師団の所在、勢力圏と前線、包囲された要塞を地図と時空キューブで。"><meta name="twitter:card" content="summary_large_image">
+<style>
+:root{
+  --sea:#1b2530; --sea-2:#222e3a; --land:#2e3a44; --coast:#4d5b67; --grid:#26323d;
+  --ink:#ebe6da; --ink-2:#a3adb5; --ink-3:#6f7b85; --line:#34414d;
+  --brass:#c9a45c; --sel:#fffaf0;
+  --g0:#338ced; --g1:#e76624; --g2:#00a888; --g3:#d28e05; --g4:#e24d8b; --g5:#0aac23; --g6:#9887ef; --g7:#eb6263;
+  --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",serif;
+  --sans:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--sea);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto}
+
+/* header */
+header{display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;border-bottom:1px solid var(--line);background:var(--sea)}
+h1{font-family:var(--mincho);font-weight:600;font-size:17px;letter-spacing:.06em;margin:0;white-space:nowrap}
+h1 small{font-family:var(--sans);font-weight:400;font-size:12px;color:var(--ink-2);letter-spacing:0;margin-left:6px}
+nav{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex:none}
+nav button{background:none;border:0;padding:6px 14px;font-size:14px;color:var(--ink-2)}
+nav button[aria-selected="true"]{background:var(--ink);color:var(--sea);font-weight:600}
+#aboutBtn{background:none;border:1px solid var(--line);border-radius:50%;width:30px;height:30px;color:var(--ink-2);flex:none}
+
+/* views */
+main{position:relative;overflow:hidden;min-height:0}
+.view{position:absolute;inset:0;display:none}
+.view.on{display:block}
+canvas{display:block;touch-action:none}
+#mapCanvas,#cubeHost{width:100%;height:100%}
+#cubeHost canvas{width:100%!important;height:100%!important}
+
+/* date stamp: the one memorable element */
+#stamp{position:absolute;left:14px;top:12px;pointer-events:none;z-index:3;text-shadow:0 1px 8px rgba(10,16,22,.9)}
+#stamp .era{font-family:var(--mincho);font-size:30px;line-height:1.15;font-weight:600;letter-spacing:.12em;writing-mode:horizontal-tb}
+#stamp .ad{font-size:13px;color:var(--ink-2);margin-top:2px;font-variant-numeric:tabular-nums}
+#stamp .ev{font-family:var(--mincho);font-size:14px;color:var(--brass);margin-top:4px;max-width:60vw}
+#legend{position:absolute;left:10px;bottom:34px;z-index:3;background:rgba(27,37,48,.88);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;max-width:46vw}
+#legend summary{cursor:pointer;color:var(--ink-2);list-style:none}
+#legend summary::-webkit-details-marker{display:none}
+#legend ul{list-style:none;margin:6px 0 2px;padding:0;display:grid;gap:3px}
+#legend li{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#legend i{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 2px var(--sea)}
+#legend .sw{display:inline-block;width:18px;height:10px;margin-right:6px;vertical-align:-1px}
+#legend .sw.area{background:rgba(201,164,92,.32);border:1px solid rgba(201,164,92,.5)}
+#legend .sw.front{height:0;border-top:2px solid #e0b866;vertical-align:3px}
+#legend .sw.perim{height:0;border-top:2px dashed rgba(224,184,102,.75);vertical-align:3px}
+#legend .shape{margin-top:6px;border-top:1px solid var(--line);padding-top:6px;color:var(--ink-2);line-height:1.5}
+.hint{position:absolute;left:14px;bottom:10px;font-size:12px;color:var(--ink-3);pointer-events:none;z-index:3}
+
+/* list view */
+#listView{overflow:auto;-webkit-overflow-scrolling:touch}
+.listbar{position:sticky;top:0;z-index:2;background:var(--sea);padding:10px 14px 8px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.listbar input[type=search]{width:100%;background:var(--sea-2);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.listbar .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.listbar label{display:flex;align-items:center;gap:6px}
+.listbar select{background:var(--sea-2);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:max-content}
+.seg button{background:none;border:0;padding:6px 16px;font-size:13.5px;color:var(--ink-2)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--sea);font-weight:600}
+#divList .evk{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--mincho);font-weight:600;font-size:15px;border:1px solid #c9a45c;color:#e9d3a1;margin-left:4px}
+#divList .live{color:#e9d3a1;font-size:12px}
+#count{margin-left:auto;font-variant-numeric:tabular-nums}
+#divList{list-style:none;margin:0;padding:0 0 24px}
+#divList li{border-bottom:1px solid var(--line)}
+#divList button{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;width:100%;background:none;border:0;text-align:left;padding:10px 14px}
+#divList button:hover{background:var(--sea-2)}
+.seal{width:44px;height:44px;border:1.5px solid var(--ink-2);border-radius:3px;display:grid;place-items:center;font-family:var(--mincho);font-size:20px;line-height:1;color:var(--ink);text-align:center;overflow:hidden}
+.seal.s2{font-size:14px;letter-spacing:-.02em}
+.seal.none{color:var(--ink-3);border-color:var(--ink-3)}
+.nm{font-family:var(--mincho);font-size:16px;font-weight:600}
+.sub{font-size:12.5px;color:var(--ink-2);line-height:1.45}
+.where{font-size:12px;color:var(--ink-2);text-align:right;display:flex;align-items:center;gap:6px;justify-content:flex-end;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.gone{color:var(--ink-3)}
+
+/* dock */
+#dock{border-top:1px solid var(--line);background:var(--sea);padding:8px 14px calc(8px + env(safe-area-inset-bottom));display:grid;gap:6px}
+.trow{display:flex;align-items:center;gap:10px}
+#play{width:40px;height:40px;border-radius:50%;border:1px solid var(--brass);background:none;color:var(--brass);font-size:15px;flex:none}
+#speed{background:var(--sea);border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-size:12px;color:var(--ink-2);flex:none;font-family:inherit;-webkit-appearance:none;appearance:none;text-align:center;cursor:pointer}#speed option{background:#1b2530;color:#ebe6da}
+.sliderwrap{position:relative;flex:1;height:40px}
+#slider{position:absolute;inset:0;width:100%;margin:0;background:none;-webkit-appearance:none;appearance:none;z-index:2}
+#slider::-webkit-slider-runnable-track{height:4px;background:transparent}
+#slider::-moz-range-track{height:4px;background:transparent}
+#slider::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ink);border:3px solid var(--sea);margin-top:-9px;box-shadow:0 0 0 1px var(--ink-2)}
+#slider::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid var(--sea)}
+#ticks{position:absolute;left:11px;right:11px;top:0;bottom:0;pointer-events:none}
+#ticks .rail{position:absolute;left:0;right:0;top:18px;height:4px;background:var(--line);border-radius:2px}
+#ticks .tk{position:absolute;top:24px;font-size:10px;color:var(--ink-3);transform:translateX(-50%);font-variant-numeric:tabular-nums}
+#ticks .tl{position:absolute;top:14px;width:1px;height:12px;background:var(--ink-3)}
+#ticks .evm{position:absolute;top:8px;width:5px;height:5px;border-radius:50%;background:var(--brass);transform:translateX(-50%)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:none;border-radius:999px;padding:3px 11px;font-size:12.5px;color:var(--ink-3)}
+.chip[aria-pressed="true"]{color:var(--ink);border-color:var(--ink-2);background:var(--sea-2)}
+.chip b{font-weight:400;color:var(--ink-3);margin-left:4px;font-variant-numeric:tabular-nums}
+
+#layers{position:absolute;left:10px;bottom:calc(100% + 8px);z-index:25;background:#202b36;border:1px solid var(--coast);border-radius:12px;padding:12px 14px 8px;display:none;gap:8px;width:min(340px,calc(100vw - 20px));box-shadow:0 8px 30px rgba(0,0,0,.45)}
+#layers.open{display:grid}
+#layers .lh{font-family:var(--mincho);font-weight:600;font-size:15px}
+#layers label{display:flex;align-items:center;gap:9px;font-size:14px;padding:3px 0}
+#layers input{width:18px;height:18px;accent-color:#c9a45c}
+#layers .seg{width:auto}#layers .seg button{flex:1;padding:6px 10px}
+#layers .mini{margin:2px 0 4px;font-size:12px}
+#dock{position:relative}
+.chip.lay{color:var(--ink);border-color:var(--brass)}
+.chip.act{color:var(--ink);border-color:var(--ink-3)}
+.chip.act[aria-pressed="true"]{background:#c9a45c;color:#1b2530;border-color:#c9a45c;font-weight:600}
+#toast{position:absolute;left:50%;bottom:16px;transform:translate(-50%,20px);z-index:30;background:#202b36;border:1px solid var(--brass);color:var(--ink);border-radius:999px;padding:7px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+#divList li.regnote{padding:12px 14px;font-size:12.5px;color:var(--ink-2);line-height:1.7;border-bottom:1px solid var(--line)}
+#divList li.regh{background:var(--sea-2);padding:6px 14px;font-family:var(--mincho);font-weight:600;font-size:14px;display:flex;justify-content:space-between}
+#divList li.regh span{font-family:var(--sans);font-weight:400;font-size:12px;color:var(--ink-2)}
+#divList li.regrow{padding:9px 14px}
+#divList li.regrow .nm{font-size:15px}
+#divList li.regrow .sub{margin-top:2px}
+#divList li.regrow .rn{color:var(--ink-3)}
+#divList button.alink:hover{background:none}
+#divList button.alink,.alink{display:inline;width:auto;grid-template-columns:none;text-align:inherit;background:none;border:0;padding:0;color:var(--brass);text-decoration:underline;text-decoration-color:rgba(201,164,92,.45);text-underline-offset:3px;font:inherit;cursor:pointer}
+/* org */
+#orgView{overflow:auto;-webkit-overflow-scrolling:touch}
+#orgTree{padding:8px 10px 28px}
+.on1{margin:0 0 0 12px;border-left:1px solid var(--line);padding-left:10px}
+.onode{margin:4px 0}
+.ohead{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;text-align:left;padding:5px 2px;font-family:var(--mincho);font-weight:600;font-size:15px}
+.ohead .cnt{font-family:var(--sans);font-weight:400;font-size:12px;color:var(--ink-2)}
+.ohead .tw{width:14px;color:var(--ink-3);font-family:var(--sans);font-size:11px}
+.ohead .flt{margin-left:auto;font-family:var(--sans);font-weight:400;font-size:12px;color:var(--brass);border:1px solid rgba(201,164,92,.5);border-radius:999px;padding:1px 9px}
+.ohead .flt+.flt{margin-left:0}
+.ohead .hqw{font-family:var(--sans);font-weight:400;font-size:12px;color:var(--ink-2);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+@media (max-width:520px){.ohead .hqw{display:none}}
+.tag .tw2{color:var(--ink-2);font-size:.9em}
+.oot{font-size:12.5px;color:var(--ink-2);line-height:1.6;padding:4px 2px 6px;border-bottom:1px dashed var(--line);margin-bottom:2px}
+h4.ih{font-family:var(--mincho);font-weight:600;font-size:14px;margin:12px 0 4px;color:var(--ink-2)}
+ol.cmd.ot li span:last-child{line-height:1.6}
+details.staff{margin:14px 0 4px;border-top:1px solid var(--line);padding-top:10px}
+details.staff summary{cursor:pointer;font-family:var(--mincho);font-weight:600;font-size:15px;line-height:1.6}
+details.staff summary .mini{font-family:var(--sans);font-weight:400;font-size:12px;color:var(--ink-2)}
+details.staff h4{font-family:var(--mincho);font-weight:600;font-size:14px;margin:12px 0 4px;color:var(--ink-2)}
+.odiv{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;text-align:left;padding:4px 2px;font-size:14px}
+.odiv .seal{width:26px;height:26px;font-size:13px;border-width:1px}
+.odiv .seal.s2{font-size:9.5px}
+.odiv .w{margin-left:auto;font-size:12px;color:var(--ink-2);display:flex;align-items:center;gap:5px;white-space:nowrap}
+#fltPill{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:5;display:none;background:#202b36;border:1px solid var(--brass);color:var(--ink);border-radius:999px;font-size:13px;align-items:center}
+#fltPill.on{display:flex}
+#fltPill span{padding:6px 4px 6px 12px}
+#fltPill button{background:none;border:0;color:var(--ink-2);padding:6px 12px 6px 8px}
+.evhead{color:var(--brass);font-family:var(--mincho)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.tag{border:1px solid var(--line);background:none;border-radius:999px;padding:3px 10px;font-size:13px}
+.tag.ev{border-color:rgba(201,164,92,.55)}
+.mini{font-size:12.5px;color:var(--ink-2)}
+ol.cmd{list-style:none;margin:0;padding:0}
+ol.cmd li{display:flex;gap:10px;padding:4px 0;font-size:14px;border-bottom:1px solid var(--line)}
+ol.cmd li .ym{color:var(--ink-2);font-size:12.5px;min-width:10.5em;font-variant-numeric:tabular-nums}
+ol.cmd li.now{color:var(--sel);font-weight:600}
+/* sheet */
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;max-height:72vh;background:#202b36;border-top:1px solid var(--coast);border-radius:14px 14px 0 0;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:0 -12px 40px rgba(0,0,0,.45)}
+#sheet.open{transform:none}
+@media (min-width:900px){body.sheet-open #orgTree,body.sheet-open #listView .listwrap{margin-right:424px}}
+@media (min-width:900px){#sheet{left:auto;right:16px;bottom:112px;top:64px;width:400px;max-height:none;border-radius:12px;border:1px solid var(--coast);transform:translateX(120%)}#sheet.open{transform:none}}
+.sheethead{display:flex;gap:14px;align-items:center;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.sheethead .seal{width:56px;height:56px;font-size:26px;border-width:2px}
+.sheethead .seal.s2{font-size:17px}
+.sheethead h2{font-family:var(--mincho);font-size:20px;margin:0;line-height:1.3}
+.sheethead .sub{margin-top:2px}
+#close{margin-left:auto;align-self:flex-start;background:none;border:0;color:var(--ink-2);font-size:22px;width:36px;height:36px}
+.sheetbody{overflow:auto;padding:10px 16px 18px;-webkit-overflow-scrolling:touch}
+dl.facts{display:grid;grid-template-columns:minmax(7.5em,max-content) 1fr;gap:5px 12px;margin:4px 0 12px;font-size:14px}
+dl.facts dt{color:var(--ink-2);white-space:nowrap}
+dl.facts dd{margin:0}
+.summary{font-size:14px;line-height:1.75;margin:0 0 14px;max-width:38em}
+h3{font-family:var(--mincho);font-size:15px;margin:14px 0 6px;font-weight:600}
+ol.track{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);margin-left:6px}
+ol.track li{position:relative;padding:0 0 0 16px}
+ol.track button{display:flex;gap:12px;align-items:baseline;width:100%;background:none;border:0;text-align:left;padding:6px 0;font-size:14px}
+ol.track .ym{color:var(--ink-2);font-variant-numeric:tabular-nums;min-width:6.2em;font-size:13px}
+ol.track .rg{color:var(--ink-3);font-size:12px;margin-left:auto}
+ol.track li::before{content:"";position:absolute;left:-6px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--c,#888);box-shadow:0 0 0 2px #202b36}
+ol.track li.now button{color:var(--sel);font-weight:600}
+ol.track li.end::before{background:none;border:2px solid var(--ink-2)}
+ol.track li.loss{color:#ff8f84;font-size:12.5px;line-height:1.55;padding:0 0 7px 16px}
+ol.track li.loss::before{background:none;width:0;height:0;box-shadow:none}
+ol.track li.loss b{font-weight:600}
+.qt{color:var(--ink-2);font-size:12.5px}
+#qwrap{margin-top:7px;background:rgba(27,37,48,.55);padding:5px 8px 5px;border-radius:8px;width:max-content;margin-left:-8px}
+#qwrap.open{background:rgba(27,37,48,.92);border:1px solid var(--line)}
+#qchart{display:block;width:196px;height:38px}
+#qleg{display:grid;grid-template-columns:auto auto;gap:0 10px;font-size:11px;color:var(--ink-2);margin-top:3px;width:max-content;font-variant-numeric:tabular-nums}
+#qleg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px;background:#c9a45c;outline:1px solid rgba(201,164,92,.65);outline-offset:0}
+#legend .qrow{display:flex;align-items:center;gap:6px}
+#legend .qrow i{background:#c9a45c;outline:1px solid rgba(201,164,92,.65);box-shadow:none}
+#legend .sw.rail{height:0;border-top:2px dashed rgba(235,230,218,.6);vertical-align:3px}
+#legend .sw.loss{height:0;border-top:2px dashed #ff6b5e;vertical-align:3px}
+#legend .sw.abn{height:0;border-top:2px solid #e0a84f;vertical-align:3px}
+#legend .sw.road{height:0;border-top:2px dashed rgba(214,170,98,.75);vertical-align:3px}
+#qline{display:block;font-size:11px;color:var(--ink-2);margin-top:2px}#qleg{display:none!important}#qwrap.open #qleg{display:grid!important}#qwrap.open #qline{display:none}#qwrap{cursor:pointer;pointer-events:auto}
+@media (max-width:520px){#qwrap{pointer-events:auto;cursor:pointer}#qchart{width:128px;height:22px}#qleg{display:none;font-size:10.5px}#qline{display:block}#qwrap.open #qleg{display:grid}#qwrap.open #qline{display:none}#qwrap.open #qchart{width:190px;height:34px}#stamp .ev{font-size:13px}}
+.ext{display:inline-block;margin-top:14px;color:var(--brass);font-size:13.5px}
+#cluster ul{list-style:none;padding:0;margin:0}
+ol.lineage{list-style:none;padding:0;margin:4px 0 0}ol.lineage li{display:flex;align-items:center;gap:10px;padding:3px 0 3px 16px;position:relative}ol.lineage li::before{content:'';position:absolute;left:5px;top:0;bottom:0;border-left:1.5px solid var(--line)}ol.lineage li:first-child::before{top:50%}ol.lineage li:last-child::before{bottom:50%}ol.lineage li::after{content:'';position:absolute;left:1px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--ink-3)}ol.lineage li.cur::after{background:var(--brass)}ol.lineage li.cur .tag{border-color:var(--brass);color:var(--brass)}ol.lineage .ym{font-size:12px;color:var(--ink-2)}
+#cluster li button{display:flex;gap:10px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 0;text-align:left}
+
+/* about */
+#about{position:fixed;inset:0;z-index:30;background:rgba(10,15,20,.6);display:none;align-items:center;justify-content:center;padding:16px}
+#about.open{display:flex}
+#about .box{background:#202b36;border:1px solid var(--coast);border-radius:12px;max-width:560px;max-height:84vh;overflow:auto;padding:18px 20px;font-size:14px;line-height:1.8}
+#about h2{font-family:var(--mincho);margin:0 0 8px;font-size:19px}
+#about p{margin:0 0 10px}
+#about a{color:var(--brass)}
+#about button{margin-top:6px;background:none;border:1px solid var(--ink-2);border-radius:6px;padding:6px 16px}
+#selPill{position:absolute;right:10px;top:10px;z-index:4;display:none;align-items:center;background:#202b36;border:1px solid var(--ink-2);border-radius:999px;font-size:13px}
+#selPill.on{display:flex}
+#selPill button{background:none;border:0;padding:7px 4px 7px 12px;font-family:var(--mincho);font-weight:600}
+#selPill button+button{padding:7px 12px 7px 8px;color:var(--ink-2);font-family:var(--sans);font-weight:400}
+#tip{position:absolute;z-index:4;pointer-events:none;background:rgba(32,43,54,.95);border:1px solid var(--coast);border-radius:6px;padding:4px 8px;font-size:12.5px;display:none;white-space:nowrap}
+@media (max-width:520px){
+  h1{font-size:15px} h1 small,h1 .pre{display:none}
+  header{gap:8px;padding-left:12px;padding-right:12px}
+  #stamp .era{font-size:24px}
+  nav button{padding:6px 9px;font-size:13.5px}
+}
+@media (prefers-reduced-motion:reduce){#sheet{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1><span class="pre">第一次世界大戦 </span>師団所在図<small>1914–1918</small></h1>
+    <nav role="tablist" aria-label="表示切替">
+      <button role="tab" data-v="map" aria-selected="true">地図</button>
+      <button role="tab" data-v="cube" aria-selected="false">立体</button>
+      <button role="tab" data-v="org" aria-selected="false">編制</button>
+      <button role="tab" data-v="list" aria-selected="false">一覧</button>
+    </nav>
+    <button id="aboutBtn" aria-label="このページについて">?</button>
+  </header>
+  <main>
+    <div id="stamp" aria-live="polite"><div class="era"></div><div class="ad"></div><div class="ev"></div><div id="qwrap"><canvas id="qchart" aria-label="国別の師団数の推移"></canvas><div id="qleg"></div><div id="qline"></div></div></div>
+    <details id="legend" open>
+      <summary>国</summary>
+      <ul id="legendList"></ul>
+      <div class="shape"><span class="sw area"></span>中央同盟国（独・墺洪・オスマン・ブルガリア）の本国と占領地<br><span class="sw front"></span>前線（陸上の勢力境界）<br><span class="sw perim"></span>ドイツ軍の最大進出線（1914年9月・1918年7月）<br><span class="sw" style="background:rgba(255,107,94,.15);border:1.5px dashed #ff6b5e"></span>包囲・孤立した要塞・橋頭堡（中の部隊は地図で赤い破線の輪、立体で赤い軌跡）<br><span class="sw" style="background:none;border:0;border-top:1.5px dashed rgba(222,206,170,.85);height:0;vertical-align:middle"></span>1914年の国境（開戦前）</div>
+      <div class="shape" id="qlegend" style="display:none"><ul id="qList"></ul></div>
+      <div class="shape"><span class="sw rail"></span>主要鉄道（概略。かすれた点線は中央同盟国の勢力圏の外の区間）</div>
+      <div class="shape">● 歩兵（常備） ■ 近衛 ⬢ 予備<br>○ 後備・補充・国土防衛（ラントヴェーア・テリトリアルなど）<br>▲ 山岳・猟兵 ⬟ 騎兵 ◆ 植民地・自治領 ▼ 海兵・海軍<br>⚑ 軍集団・軍・軍団（四角い旗は軍集団、燕尾の旗は軍・軍団）<br>✸ 作戦・戦闘（期間中に表示）　数字は同地点の部隊数<br>色は国（凡例の上の欄）</div>
+    </details>
+    <section class="view on" id="mapView"><canvas id="mapCanvas" aria-label="師団所在地図"></canvas><div class="hint" id="mapHint">点をタップで師団を表示・ピンチで拡大</div></section>
+    <section class="view" id="cubeView"><div id="cubeHost"></div><div class="hint">ドラッグで回転・ピンチで拡大・高さが時間（下が1914年、上が1918年）</div></section>
+    <section class="view" id="orgView">
+      <div class="listbar"><div class="row"><span id="orgHead"></span><span id="orgCount" style="margin-left:auto"></span></div><div class="row" style="font-size:12.5px">軍集団・軍・軍団の名前の横の「地図で見る」で、その隷下の部隊だけを地図と立体に表示します。</div></div>
+      <div id="orgTree"></div>
+    </section>
+    <section class="view" id="listView">
+      <div class="listbar">
+        <div class="seg" role="group" aria-label="一覧の種類"><button data-m="units" aria-pressed="true">部隊</button><button data-m="ops" aria-pressed="false">作戦・戦闘</button></div>
+        <input type="search" id="q" placeholder="師団名・原名・地名で検索（例：近衛、予備、Verdun、Somme）" aria-label="検索">
+        <div class="row">
+          <label><input type="checkbox" id="onlyNow"> 表示中の年月に存在する部隊のみ</label>
+          <label>並び <select id="sort"><option value="num">番号順</option><option value="form">編成順</option><option value="region">国順</option></select></label>
+          <span id="count"></span>
+        </div>
+      </div>
+      <ul id="divList"></ul>
+    </section>
+    <div id="tip"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="fltPill"><span id="fltText"></span><button id="fltClear" aria-label="絞り込みを解除">×</button></div>
+    <div id="selPill"><button id="pillOpen" aria-label="詳細を開く"></button><button id="pillClear" aria-label="選択を解除">×</button></div>
+  </main>
+  <div id="dock">
+    <div class="trow">
+      <button id="play" aria-label="再生">▶</button>
+      <div class="sliderwrap"><div id="ticks"><div class="rail"></div></div><input type="range" id="slider" min="0" max="58" step="1" value="0" aria-label="年月"></div>
+      <select id="speed" aria-label="再生速度（1か月あたりの秒数）" title="再生速度（1か月あたりの秒数。標準は0.3秒）"></select>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="種別で絞り込み"></div>
+    <div id="layers" role="dialog" aria-label="地図に重ねる情報">
+      <div class="lh">地図に重ねる情報</div>
+      <div class="seg" role="group" aria-label="まとめて切り替え"><button data-p="clean" aria-pressed="false">すっきり</button><button data-p="std" aria-pressed="true">標準</button><button data-p="all" aria-pressed="false">すべて</button></div>
+      <label><input type="checkbox" data-l="sphere"> 勢力圏・前線</label>
+      <label><input type="checkbox" data-l="ev"> 作戦・戦闘の印</label><label><input type="checkbox" data-l="chart"> 師団数の推移</label>
+      <label><input type="checkbox" data-l="rail"> 主要鉄道・道路</label><label style="padding-left:1.6em"><input type="checkbox" data-l="rname"> 路線名（拡大したとき）</label>
+      
+      
+      
+      <p class="mini">「すっきり」は部隊の印だけを残します。下の「すっきり」ボタンをもう一度押すと元に戻ります。</p>
+    </div>
+  </div>
+</div>
+
+<aside id="sheet" aria-label="師団の詳細" role="dialog">
+  <div class="sheethead"><div class="seal" id="sSeal"></div><div><h2 id="sName"></h2><div class="sub" id="sSub"></div></div><button id="close" aria-label="閉じる">×</button></div>
+  <div class="sheetbody" id="sBody"></div>
+</aside>
+
+<div id="about" role="dialog" aria-label="このページについて"><div class="box">
+  <h2>このページについて</h2>
+
+  <p>第一次世界大戦（1914年8月〜1918年11月）の各国の陸軍の師団について、師団の概略の所在と上級部隊を日ごと・月ごとにたどれるようにしたものです。日本陸軍版（rikugun-shidan-map）・ドイツ軍版（wehrmacht-division-map, 1935〜45年）と同じ仕組みで作っています。いまは244個（ドイツ244）を収めています。フランス・イギリス・アメリカ・ロシア・オーストリア＝ハンガリー・オスマン帝国の師団は、典拠を取り込みしだい加えます。</p>
+  <p><b>地図</b>は年月スライダーの時点の所在、<b>立体</b>は地図を床に置いて時間を上へ積み上げた時空図で、線の一本が一個師団の軌跡です。印と線の色は国を表します。<b>一覧</b>から師団を選ぶと、所在と上級部隊の推移が出ます。</p>
+  <p><b>ドイツ軍の典拠</b>は、米国陸軍省が1920年に出した『Histories of Two Hundred and Fifty-One Divisions of the German Army which Participated in the War (1914–1918)』です。米海外派遣軍（AEF）総司令部情報部の記録をもとに、ドイツ軍の師団ごとに年ごとの経過を文章で書いたもので、Project Gutenberg の校正済みの本文（電子書籍55620番）を用いました。本文の日付（「8月15日」「9月の初め」「月末」など）と地名を機械的に拾って並べたため、取りこぼしや読み違いがあります。地名は本文の地域見出し（「CHAMPAGNE」「SOMME」「RUSSIA」など）の代表点の近くで地名辞典（GeoNames）から引き、引けない段落は見出しの地域の代表点に置いています。日付のない文から拾った所在は、前後の日付の間に均して並べました。連合国の情報部から見た記録なので、ドイツ側の公式記録とは食い違うことがあります。</p>
+  <p><b>上級部隊</b>は、ドイツ軍については1914年8月の動員時の軍団・軍だけを載せています（一般的な戦史による）。251 Divisions の本文には軍団・軍への隷属がほとんど書かれていないためで、1914年11月以降は「上級部隊の記録なし」としています。開戦前（1914年1〜7月）の常設師団は、平時の師団司令部の所在地に置いています。</p>
+  <p><b>勢力圏と前線</b>は、中央同盟国（ドイツ・オーストリア＝ハンガリー・オスマン帝国・ブルガリア）の本国と占領地、西部戦線・東部戦線・イタリア戦線・マケドニア戦線の前線を、主な時点ごとに手で引いた線とその間の補間による概略で描いています。国の形は historical-basemaps（A. Ourednik、GPL-3.0）の1914年の世界図をもとにしています。中東（メソポタミア・パレスチナ・ヒジャーズ・アルメニア）は、連合国が取った範囲をオスマン帝国の領域から抜いて示しています。<b>包囲・孤立</b>した要塞と橋頭堡（プシェミシル、クート・アル＝アマラ、ガリポリ、メディナ、リガ橋頭堡など）は赤い破線で囲みました。</p>
+  <p><b>作戦・戦闘</b>は 61 件を載せています。参加した部隊は、その期間に地点の近くにいた部隊を自動で拾ったもので、関わっていない部隊が混じることがあります。</p>
+  <p>所在・前線とも概略で、誤りを含む可能性があります。研究に使う場合は原典で確認してください。</p>
+  <p>主な出典：U.S. War Department, <i>Histories of Two Hundred and Fifty-One Divisions of the German Army which Participated in the War (1914–1918)</i>, Washington, 1920（Project Gutenberg #55620）。地名の座標は GeoNames。作戦・戦闘の期間と経過は一般的な戦史によります。</p>
+
+  <button id="aboutClose">閉じる</button>
+</div></div>
+
+<script src="three.min.js"></script><script src="land.js"></script><script src="borders.js"></script><script src="land10.js" defer></script><script src="front.js"></script><script src="data.js"></script>
+<script>
+const DATA=window.DATA;
+
+(function(){
+"use strict";
+const T0Y=1914,T0M=1,TMAX=58;const ROOTHQ='第一次世界大戦';
+const GROUPS=(DATA.nats||[]).map(n=>({name:n[1],short:n[1].replace('オーストリア＝ハンガリー','墺洪').replace('イギリス帝国','イギリス').replace('オスマン帝国','オスマン'),regs:[]}));
+const GCOL=['#a9b4bc','#e0b04a','#d65f55','#5fae6a','#5b8def','#c49a62','#a687e0','#3fbfae','#ec8a3c','#d4c64a','#e26fa3','#8fd0ee'];
+const REG2G={};GROUPS.forEach((g,i)=>g.regs.forEach(r=>REG2G[r]=i));
+const PL=DATA.places; // name:[lat,lon,region]
+const TYPES=[
+ {k:'inf',label:'歩兵',types:['inf']},
+ {k:'ss',label:'近衛',types:['ss']},
+ {k:'pzg',label:'予備',types:['pzg']},
+ {k:'sec',label:'後備・補充',types:['sec']},
+ {k:'mtn',label:'山岳・猟兵',types:['mtn']},
+ {k:'cav',label:'騎兵',types:['cav']},
+ {k:'pz',label:'植民地・自治領',types:['pz']},
+ {k:'lw',label:'海兵・海軍',types:['lw']},
+ {k:'hq',label:'軍集団・軍・軍団',types:['hq']},
+];
+const TLABEL={inf:'歩兵師団',ss:'近衛師団',pzg:'予備師団',sec:'後備・補充・国土防衛の師団',mtn:'山岳・猟兵師団',cav:'騎兵師団',pz:'植民地・自治領の師団',lw:'海兵・海軍の師団',hq:'司令部'};
+const SEALT={inf:'歩',ss:'近',pzg:'予',sec:'後',mtn:'山',cav:'騎',pz:'植',lw:'海'};const sealOf=d=>d.t==='hq'?({hg:'軍集',army:'軍',corps:'団'}[d.k]):SEALT[d.t]||'師';
+const ARMK={cav:'騎兵',art:'砲兵',tank:'戦車・機甲',eng:'工兵・船舶ほか'};
+const fmtF=d=>/^\d{4}-\d{2}$/.test(d.f)?d.f.replace(/-0?/,'年')+'月':d.f;
+const QCAT={jo:['常設師団',0],kik:['戦車師団',0],tok:['特設師団（1937〜38年）',0],shin:['三単位の新設・改編師団（1937〜43年）',0],hon:['本土で新設（1943〜44年）',1],kido:['機動打撃師団（本土決戦）',1],tosho:['島嶼守備隊などからの改編（1944〜45年）',2],chian:['治安師団（中国・二旅団制）',2],kon:['満洲・朝鮮の現地編成（1944〜45年）',3],engan:['沿岸配備師団（本土決戦）',3],brig1:['独立混成旅団（1943年までの編成）',1],brig2:['独立混成旅団（1944年以降の編成）',3]};
+const TIER=[{w:1,a:.95,l:'野戦師団',d:'常設・特設・新設（〜1943年）・戦車'},{w:.62,l:'新設・機動打撃',a:.6,d:'本土の新設（1943〜44年）・機動打撃'},{w:.42,a:.36,l:'治安・島嶼改編',d:'治安師団・島嶼守備隊などの改編'},{w:.26,a:.18,l:'現地編成・沿岸配備',d:'満洲・朝鮮の現地編成・沿岸配備'}];
+const atAt=(d,t)=>d.at&&d.at.find(a=>a[0]<=t&&t<a[1]);
+const qTier=(d,t)=>d.q?Math.min(3,QCAT[d.q][1]+(atAt(d,Math.floor(t))?1:0)):-1;  // 大損害の期間は一段下げる
+const qW=(d,t=S.t)=>(S.qual&&d.q)?TIER[qTier(d,t)].w:1;
+const RAIL=DATA.rail||[];
+const HQK={hg:'軍集団',army:'軍',corps:'軍団'};const HQR={hg:0,army:1,corps:2};
+const tlabel=d=>d.t==='ally'?({army:'同盟国の軍（参考）',corps:'同盟国の軍団（参考）',div:'同盟国の師団（参考）'}[d.k]||TLABEL.ally):d.t==='hq'?HQK[d.k]+'司令部':d.t==='arm'?ARMK[d.k]+'の部隊':TLABEL[d.t];
+const EVS=DATA.events,ARM=DATA.arm,IHQ=DATA.ihq||[];
+const byId={};
+const EVENTS=[
+ [6,'サラエヴォ事件'],[7,'開戦・ベルギー侵攻'],[8,'マルヌ会戦・タンネンベルク'],[10,'第一次イープル・オスマン参戦'],[15,'ガリポリ上陸'],[16,'ゴルリツェ突破・イタリア参戦'],[19,'ワルシャワ陥落'],[21,'セルビア戦役・ブルガリア参戦'],[25,'ヴェルダンの戦い'],[29,'ブルシーロフ攻勢'],[30,'ソンムの戦い'],[31,'ルーマニア参戦'],[38,'ロシア二月革命・ヒンデンブルク線'],[39,'アメリカ参戦・ニヴェル攻勢'],[42,'パッシェンデール'],[45,'カポレット'],[46,'十月革命・カンブレー'],[50,'ブレスト＝リトフスク条約・ミハエル攻勢'],[54,'第二次マルヌ会戦'],[55,'アミアンの戦い'],[56,'メギド・ムーズ＝アルゴンヌ・ブルガリア休戦'],[57,'ヴィットリオ・ヴェネト・オスマン休戦'],[58,'休戦']
+];
+const divs=DATA.divs;
+const FR=window.FRONT;
+function frontPhase(t){const F=FR.fronts;let i=0;for(let j=0;j<F.length;j++){if(F[j].t<=t+1e-6)i=j;else break}const f=F[i],n=F[i+1];if(!n)return {f,n:null,a:0};const w=Math.min(n.t-f.t,1/3);return {f,n,a:Math.max(0,Math.min(1,(t-(n.t-w))/w))}}
+function frontState(t){const {f,n,a}=frontPhase(t);if(!n||a<=0)return f;const l=f.l.map((L,j)=>{const k=n.id?n.id.indexOf(f.id[j]):-1;if(k<0||n.l[k].length!==L.length)return L;const M=n.l[k];return L.map((v,q)=>v+(M[q]-v)*a)});return {t:f.t,l,id:f.id,a:f.a}}
+function kzAt(d,t){if(!d.kz)return null;t=Math.floor(t);for(const z of d.kz)if(z[0]<=t&&t<z[1])return z;return null}
+function activeChunks(t){return FR.chunks.filter(c=>c.s<=t+1e-6&&t+1e-6<c.e)}
+divs.forEach((d,i)=>{d.i=i;d.num=(()=>{const m=(d.c||'').match(/^\(?(\d+)/);return m?+m[1]+(d.t==='hq'?5000:0):9000+i})();byId[d.id]=d;});
+divs.forEach(d=>{d.kids=divs.filter(k=>k.par===d.id);d.evs=EVS.filter(e=>e.d.includes(d.id));d.from=divs.filter(k=>k.to===d.id)});
+const HQBY={};divs.forEach(d=>{if(d.t==='hq')HQBY[d.an]=d});
+function supAt(d,t){t=Math.floor(t);let r=null;for(const o of d.ob)if(o[0]<=t)r=o[1];return r||(d.ob[0]&&d.ob[0][1])||null}
+function parAt(a,t){const L=ARM[a];if(!L||!L.length)return a===ROOTHQ?null:ROOTHQ;let r=L[0][1];for(const o of L)if(o[0]<=t)r=o[1];return r||null}
+function chainAt(d,t){const c=[];let a=supAt(d,t);let k=0;while(a&&k++<9){c.push(a);if(a===ROOTHQ)break;a=parAt(a,Math.floor(t))}if(c[c.length-1]!==ROOTHQ)c.push(ROOTHQ);return c}
+// ---- helpers
+const ym=t=>{const m=T0M-1+Math.floor(t+1e-6);return [T0Y+Math.floor(m/12),m%12+1]};
+const fmt=t=>{const f=t-Math.floor(t+1e-6);if(f>1e-3&&Math.abs(f-0.5)>1e-3)return dateStr(t);const [y,m]=ym(t);return y+'年'+m+'月'};
+const evD=s=>{const p=s.split('-').map(Number);return p[0]+'年'+p[1]+'月'+(p[2]?p[2]+'日':'')};
+const evDate=ev=>{if(ev.ds){const a=evD(ev.ds),b=evD(ev.de);if(a===b)return a;const sa=ev.ds.split('-'),sb=ev.de.split('-');return a+'〜'+(sa[0]===sb[0]?b.replace(/^\d+年/,'').replace(sa[1]===sb[1]&&sb[2]?/^\d+月/:/^$/,''):b)}return fmt(ev.s)+(ev.e>ev.s?'〜'+fmt(ev.e):'')};
+function evOn(ev,t){if(t==null)t=S.t;if(S.playing)return ev.fs-0.1<=t&&t<=Math.max(ev.fe,ev.fs+0.35);const m=Math.floor(t);return ev.fs<m+1&&ev.fe>m}
+const KN='〇一二三四五六七八九';
+function kanjiNum(n){if(n<10)return KN[n];if(n<20)return '十'+(n%10?KN[n%10]:'');return KN[Math.floor(n/10)]+'十'+(n%10?KN[n%10]:'')}
+function eraStr(t){const [y,m]=ym(Math.floor(t));return y+'年'+m+'月'}
+function dateStr(t){const m=Math.floor(t+1e-6);const [y,mo]=ym(m);const dim=new Date(y,mo,0).getDate();const day=Math.min(dim,Math.floor((t-m)*dim)+1);return y+'年'+mo+'月'+day+'日'}
+function placeG(p){return Math.max(0,(DATA.regions||[]).indexOf(PL[p][2]))}
+// state at time (float)
+function stateAt(d,t){
+  const tr=d.tr; if(t<tr[0][0]) return null;
+  if(d.e!=null && t>=d.e) return null;
+  if(d.gp&&d.gp.some(g=>t>=g[0]&&t<g[1])) return null;
+  let i=0; while(i+1<tr.length && tr[i+1][0]<=t) i++;
+  const p=tr[i][1]; let lat=PL[p][0],lon=PL[p][1];
+  // 次の所在へは、記録の日付に着くように移動する（距離に応じて数日〜3週間）
+  if(i+1<tr.length){const t1=tr[i+1][0],q=tr[i+1][1];const dk=Math.hypot(PL[q][0]-lat,(PL[q][1]-lon)*Math.cos(lat*Math.PI/180))*111;const T=tr[i+1].length>2?Math.max(0.02,t1-tr[i+1][2]):Math.min(0.75,Math.max(0.1,dk/1200),Math.max(0.02,(t1-tr[i][0])*0.9));if(t>t1-T){const f=(t-(t1-T))/T; lat+= (PL[q][0]-lat)*f; lon+=(PL[q][1]-lon)*f;}}
+  return {p,i,lat,lon,g:d.nt||0};
+}
+function startT(d){return d.tr[0][0]}
+
+// ---- state
+const S={army:null,sphere:true,qual:false,rail:true,rname:false,ev:true,loss:false,chart:true,t:0,sel:null,types:new Set(TYPES.map(x=>x.k)),view:'map',playing:false,speed:1};
+function visibleType(d){if(S.army&&d.an!==S.army&&!chainAt(d,S.t).includes(S.army))return false;for(const ty of TYPES) if(ty.types.includes(d.t)) return S.types.has(ty.k); return true}
+
+// ---- legend & chips
+const lg=document.getElementById('legendList');
+GROUPS.forEach((g,i)=>{const li=document.createElement('li');li.innerHTML=`<i style="background:${GCOL[i]}"></i>${g.short}`;lg.appendChild(li)});
+if(innerWidth<520) document.getElementById('legend').open=false;
+document.getElementById('qList').innerHTML=TIER.map(x=>`<li class="qrow"><i style="opacity:${x.a}"></i>${x.l}</li>`).join('');
+// 歩兵・近衛・戦車師団の数を編制区分の4段に分けて月ごとに数える
+const QTY=GROUPS.map((g,i)=>({l:g.short,nt:i,c:GCOL[i]}));
+const QCNT=[];{for(let t=0;t<=TMAX;t++){const c=QTY.map(()=>0);for(const d of divs){if(d.t==='hq'||d.t==='brig'||!stateAt(d,t))continue;const k=d.nt||0;c[k]++}QCNT.push(c)}}
+const QMAX=Math.max(...QCNT.map(c=>c.reduce((a,b)=>a+b,0)));
+const qcv=document.getElementById('qchart'),qleg=document.getElementById('qleg');document.getElementById('qwrap').onclick=e=>{e.currentTarget.classList.toggle('open');drawQChart()};
+function drawQChart(){if(!S.chart)return;const r=qcv.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(2,devicePixelRatio||1);if(qcv.width!==Math.round(r.width*dpr)){qcv.width=Math.round(r.width*dpr);qcv.height=Math.round(r.height*dpr)}
+  const c=qcv.getContext('2d'),w=r.width,h=r.height;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  const X=t=>t/TMAX*w,Y=v=>h-1-v/QMAX*(h-3);
+  for(let k=QTY.length-1;k>=0;k--){c.beginPath();for(let t=0;t<=TMAX;t++){let v=0;for(let j=0;j<=k;j++)v+=QCNT[t][j];t?c.lineTo(X(t),Y(v)):c.moveTo(X(t),Y(v))}c.lineTo(X(TMAX),h);c.lineTo(0,h);c.closePath();c.fillStyle=QTY[k].c;c.fill()}
+  c.strokeStyle='rgba(235,230,218,.35)';c.lineWidth=1;c.beginPath();c.moveTo(0,h-.5);c.lineTo(w,h-.5);c.stroke();
+  const t=Math.floor(S.t);const x=X(t);c.strokeStyle='#fffaf0';c.lineWidth=1.5;c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke();
+  const q=QCNT[t];const tot=q.reduce((a,b)=>a+b,0);qleg.innerHTML=`<span style="grid-column:1/3">師団 ${tot}個</span>`+QTY.map((x,k)=>q[k]?`<span><i style="background:${x.c};outline:none"></i>${x.l} ${q[k]}</span>`:'').join('');document.getElementById('qline').textContent=`師団 ${tot}個（`+QTY.map((x,k)=>[x.l,q[k]]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]+' '+x[1]).join('、')+'）'}
+const chips=document.getElementById('chips');
+TYPES.forEach(ty=>{const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed','true');b.dataset.k=ty.k;b.innerHTML=ty.label+'<b></b>';
+ b.onclick=()=>{if(S.types.has(ty.k))S.types.delete(ty.k);else S.types.add(ty.k);b.setAttribute('aria-pressed',S.types.has(ty.k));render(true)};chips.appendChild(b)});
+// ---- layers: 重ねる情報はまとめて「表示」パネルで切り替える
+const LKEYS=['sphere','ev','rail','rname','loss','qual','chart'];
+const PRESET={clean:{sphere:false,ev:false,rail:false,rname:false,loss:false,qual:false,chart:false},std:{sphere:true,ev:true,rail:true,rname:false,loss:false,qual:false,chart:true},all:{sphere:true,ev:true,rail:true,rname:true,loss:false,qual:false,chart:true}};
+let savedLayers=null;
+function lsGet(){try{return JSON.parse(localStorage.getItem('heer.layers2')||'null')}catch(e){return null}}
+function lsSet(){try{localStorage.setItem('heer.layers2',JSON.stringify(Object.fromEntries(LKEYS.map(k=>[k,S[k]]))))}catch(e){}}
+function presetOf(){for(const [n,p] of Object.entries(PRESET))if(LKEYS.every(k=>p[k]===S[k]))return n;return null}
+function applyLayers(noSave){document.getElementById('qwrap').style.display=S.chart?'':'none';document.getElementById('qlegend').style.display=S.qual?'':'none';
+  document.querySelectorAll('#layers input[data-l]').forEach(x=>x.checked=S[x.dataset.l]);const pn=presetOf();document.querySelectorAll('#layers .seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pn));
+  cleanChip.setAttribute('aria-pressed',pn==='clean');if(!noSave)lsSet();if(C)C.layers()}
+function setLayers(o,keepSaved){if(!keepSaved)savedLayers=null;Object.assign(S,o);applyLayers();render()}
+const layerChip=document.createElement('button');layerChip.className='chip lay';layerChip.setAttribute('aria-expanded','false');layerChip.textContent='表示 ▾';
+const cleanChip=document.createElement('button');cleanChip.className='chip act';cleanChip.setAttribute('aria-pressed','false');cleanChip.textContent='すっきり';
+cleanChip.onclick=()=>{if(presetOf()==='clean'){setLayers(savedLayers||PRESET.std)}else{const sv=Object.fromEntries(LKEYS.map(k=>[k,S[k]]));setLayers(PRESET.clean);savedLayers=sv}};
+chips.prepend(cleanChip);chips.prepend(layerChip);
+const layersEl=document.getElementById('layers');
+layerChip.onclick=e=>{e.stopPropagation();const op=!layersEl.classList.contains('open');layersEl.classList.toggle('open',op);layerChip.setAttribute('aria-expanded',op)};
+document.addEventListener('pointerdown',e=>{if(layersEl.classList.contains('open')&&!layersEl.contains(e.target)&&e.target!==layerChip){layersEl.classList.remove('open');layerChip.setAttribute('aria-expanded','false')}});
+layersEl.querySelectorAll('input[data-l]').forEach(x=>x.onchange=()=>{setLayers({[x.dataset.l]:x.checked})});
+layersEl.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setLayers(PRESET[b.dataset.p]));
+function updateChipCounts(){const t=Math.floor(S.t);chips.querySelectorAll('.chip[data-k]').forEach(b=>{const ty=TYPES.find(x=>x.k===b.dataset.k);let n=0;for(const d of divs) if(ty.types.includes(d.t)&&stateAt(d,t))n++;b.querySelector('b').textContent=n})}
+
+// ---- ticks
+const ticks=document.getElementById('ticks');
+for(let y=T0Y+1;y<=1918;y++){const t=(y-T0Y)*12+1-T0M;const x=t/TMAX*100;const l=document.createElement('div');l.className='tl';l.style.left=x+'%';ticks.appendChild(l);
+ if(y%2===1||innerWidth>700){const k=document.createElement('div');k.className='tk';k.style.left=x+'%';k.textContent=innerWidth>700?y:("'"+String(y).slice(2));ticks.appendChild(k)}}
+EVENTS.forEach(([t,n])=>{const e=document.createElement('div');e.className='evm';e.style.left=(t/TMAX*100)+'%';e.title=fmt(t)+' '+n;ticks.appendChild(e)});
+
+// ---- stamp
+const stEra=document.querySelector('#stamp .era'),stAd=document.querySelector('#stamp .ad'),stEv=document.querySelector('#stamp .ev');
+function updateStamp(){drawQChart();const t=Math.floor(S.t);const [y,m]=ym(t);stEra.textContent=(S.playing||Math.abs(S.t-t-0.5)>0.02)?dateStr(S.t):eraStr(t);
+ let n=0;for(const d of divs) if(visibleType(d)&&stateAt(d,S.t))n++;
+ stAd.textContent=`表示中 ${n} 個`;
+ let ev=null;for(const e of EVENTS) if(e[0]<=t)ev=e;stEv.textContent=ev&&t-ev[0]<=14?ev[1]:'';}
+
+// ---- slider & play
+const slider=document.getElementById('slider'),play=document.getElementById('play'),speedB=document.getElementById('speed');
+slider.oninput=()=>{S.t=+slider.value+0.5;stop();render()};
+play.onclick=()=>{S.playing?stop():start()};
+const SPEEDS=[0.03,0.05,0.1,0.2,0.35,0.6,1,2,4];const secPM=v=>1/(3*v);const fmtSec=v=>{const s=secPM(v);return (s>=10?Math.round(s):s>=0.95?Math.round(s*10)/10:Math.round(s*10)/10)+'秒'};speedB.innerHTML=SPEEDS.map(v=>`<option value="${v}"${v===1?' title="標準"':''}>${fmtSec(v)}/月</option>`).join('');try{const sv=+localStorage.getItem('heer.speed');if(SPEEDS.includes(sv))S.speed=sv}catch(e){}speedB.value=String(S.speed);speedB.onchange=()=>{S.speed=+speedB.value;try{localStorage.setItem('heer.speed',S.speed)}catch(e){}};document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='-'||e.key==='+'||e.key==='='){const i=SPEEDS.indexOf(S.speed);const j=Math.max(0,Math.min(SPEEDS.length-1,i+(e.key==='-'?-1:1)));S.speed=SPEEDS[j];speedB.value=String(S.speed);try{localStorage.setItem('heer.speed',S.speed)}catch(_){}}});
+let lastTs=0;
+function start(){if(S.t>=TMAX+0.9)S.t=0;S.playing=true;play.textContent='❚❚';play.setAttribute('aria-label','一時停止');lastTs=performance.now();requestAnimationFrame(tick)}
+function stop(){S.playing=false;writeHash();play.textContent='▶';play.setAttribute('aria-label','再生')}
+function tick(ts){if(!S.playing)return;const dt=Math.min(.1,(ts-lastTs)/1000);lastTs=ts;S.t=Math.min(TMAX+0.95,S.t+dt*3*S.speed);slider.value=Math.min(TMAX,Math.floor(S.t));render();if(S.t>=TMAX+0.95){stop();return}requestAnimationFrame(tick)}
+
+// ================= 2D MAP =================
+const cv=document.getElementById('mapCanvas'),ctx=cv.getContext('2d');
+const KX=Math.cos(50*Math.PI/180);const CITIES=[["コンスタンティノープル", 41.01, 28.98, 1], ["バグダード", 33.31, 44.36, 1], ["エルサレム", 31.78, 35.22, 1], ["ダマスカス", 33.51, 36.29, 1], ["ヴェルダン", 49.16, 5.38, 2], ["イープル", 50.85, 2.88, 2], ["バスラ", 30.51, 47.81, 2], ["エルズルム", 39.9, 41.27, 2], ["トラブゾン", 41.0, 39.72, 2], ["ガザ", 31.5, 34.47, 2], ["プシェミシル", 49.78, 22.77, 2], ["ゴリツィア", 45.94, 13.62, 2], ["アレッポ", 36.2, 37.16, 2], ["モスル", 36.34, 43.13, 2], ["メディナ", 24.47, 39.61, 2], ["バクー", 40.41, 49.87, 2], ["ティフリス", 41.72, 44.79, 2], ["ベルリン", 52.52, 13.4, 1], ["パリ", 48.86, 2.35, 1], ["ロンドン", 51.51, -0.13, 1], ["モスクワ", 55.76, 37.62, 1], ["ペトログラード", 59.94, 30.31, 1], ["ワルシャワ", 52.23, 21.01, 1], ["ローマ", 41.9, 12.5, 1], ["ウィーン", 48.21, 16.37, 1], ["プラハ", 50.08, 14.44, 1], ["ブダペスト", 47.5, 19.04, 1], ["ブカレスト", 44.43, 26.1, 1], ["ベオグラード", 44.79, 20.45, 1], ["アテネ", 37.98, 23.73, 1], ["クリスチャニア", 59.91, 10.75, 1], ["コペンハーゲン", 55.68, 12.57, 1], ["ストックホルム", 59.33, 18.07, 1], ["ヘルシンキ", 60.17, 24.94, 1], ["キエフ", 50.45, 30.52, 1], ["ミンスク", 53.9, 27.56, 1], ["リガ", 56.95, 24.11, 1], ["ブリュッセル", 50.85, 4.35, 1], ["アムステルダム", 52.37, 4.9, 1], ["ツァリーツィン", 48.71, 44.51, 1], ["ハリコフ", 49.99, 36.23, 1], ["ソフィア", 42.7, 23.32, 1], ["ベルン", 46.95, 7.45, 1], ["マドリード", 40.42, -3.7, 1], ["アンカラ", 39.93, 32.86, 1], ["カイロ", 30.04, 31.24, 1], ["トリポリ", 32.89, 13.19, 1], ["チュニス", 36.81, 10.18, 1], ["ケーニヒスベルク", 54.71, 20.51, 1], ["スモレンスク", 54.78, 32.05, 1], ["ザグレブ", 45.81, 15.98, 1], ["プレスブルク", 48.15, 17.11, 1], ["レヴァル", 59.44, 24.75, 1], ["コヴノ", 54.9, 23.89, 1], ["ロストフ", 47.24, 39.71, 1], ["セヴァストポリ", 44.62, 33.52, 1], ["オデッサ", 46.48, 30.73, 1], ["ミュンヘン", 48.14, 11.58, 1], ["ハンブルク", 53.55, 9.99, 1], ["ブレスラウ", 51.11, 17.03, 2], ["ダンツィヒ", 54.35, 18.65, 2], ["シュテッティン", 53.43, 14.55, 2], ["ケルン", 50.94, 6.96, 2], ["フランクフルト", 50.11, 8.68, 2], ["ドレスデン", 51.05, 13.74, 2], ["ライプツィヒ", 51.34, 12.37, 2], ["ニュルンベルク", 49.45, 11.08, 2], ["シュトゥットガルト", 48.78, 9.18, 2], ["ハノーファー", 52.37, 9.73, 2], ["ブレーメン", 53.08, 8.8, 2], ["レンベルク", 49.84, 24.03, 2], ["クラクフ", 50.06, 19.94, 2], ["リヨン", 45.76, 4.84, 2], ["マルセイユ", 43.3, 5.37, 2], ["ボルドー", 44.84, -0.58, 2], ["ブレスト", 48.39, -4.49, 2], ["シェルブール", 49.64, -1.62, 2], ["カーン", 49.18, -0.37, 2], ["ミラノ", 45.46, 9.19, 2], ["ナポリ", 40.85, 14.27, 2], ["フィレンツェ", 43.77, 11.26, 2], ["ボローニャ", 44.49, 11.34, 2], ["トリエステ", 45.65, 13.78, 2], ["サラエヴォ", 43.86, 18.41, 2], ["サロニカ", 40.64, 22.94, 2], ["ヴォロネジ", 51.67, 39.18, 2], ["クルスク", 51.73, 36.19, 2], ["オリョール", 52.97, 36.07, 2], ["ブリャンスク", 53.24, 34.36, 2], ["ヴィテプスク", 55.19, 30.2, 2], ["プスコフ", 57.82, 28.33, 2], ["ノヴゴロド", 58.52, 31.27, 2], ["ナルヴィク", 68.44, 17.43, 2], ["トロンハイム", 63.43, 10.4, 2], ["ベルゲン", 60.39, 5.32, 2], ["ボブルイスク", 53.14, 29.22, 2], ["モギリョフ", 53.9, 30.33, 2], ["ゴメリ", 52.44, 30.98, 2], ["エカテリノスラフ", 48.46, 35.05, 2], ["アレクサンドロフスク", 47.84, 35.14, 2], ["エカテリノダール", 45.04, 38.98, 2], ["ムルマンスク", 68.97, 33.08, 2], ["ベンガジ", 32.12, 20.07, 2], ["トブルク", 32.08, 23.96, 2], ["アレクサンドリア", 31.2, 29.92, 2], ["アントウェルペン", 51.22, 4.4, 2], ["アーヘン", 50.78, 6.08, 2], ["シュトラースブルク", 48.57, 7.75, 2], ["メッツ", 49.12, 6.18, 2], ["デブレツェン", 47.53, 21.63, 2], ["ルブリン", 51.25, 22.57, 2], ["ヴィルナ", 54.69, 25.28, 2], ["ヴャジマ", 55.21, 34.29, 2], ["ルジェフ", 56.26, 34.33, 2], ["トヴェリ", 56.86, 35.9, 2], ["トゥーラ", 54.19, 37.62, 2], ["ポーゼン", 52.41, 16.93, 2], ["ブルノ", 49.2, 16.61, 2], ["ザルツブルク", 47.8, 13.04, 2], ["グラーツ", 47.07, 15.44, 2], ["リバウ", 56.51, 21.01, 2], ["ドヴィンスク", 55.87, 26.54, 2], ["ヤシ", 47.16, 27.59, 2], ["キシニョフ", 47.01, 28.86, 2], ["ケルチ", 45.36, 36.47, 2], ["ノヴォロシースク", 44.72, 37.77, 2], ["マイコプ", 44.61, 40.11, 2], ["グロズヌイ", 43.32, 45.69, 2], ["ジトーミル", 50.25, 28.66, 2], ["ポルタヴァ", 49.59, 34.55, 2], ["ルール地方", 51.45, 7.3, 2], ["ロッテルダム", 51.92, 4.48, 2], ["リール", 50.63, 3.06, 2], ["ナント", 47.22, -1.55, 2], ["トゥーロン", 43.12, 5.93, 2], ["ジェノヴァ", 44.41, 8.93, 2], ["ヴェネツィア", 45.44, 12.33, 2], ["ブリンディジ", 40.63, 17.94, 2], ["パレルモ", 38.12, 13.36, 2], ["カッシーノ", 41.49, 13.83, 2], ["アンツィオ", 41.45, 12.63, 2], ["スプリト", 43.51, 16.44, 2], ["アルネム", 51.98, 5.91, 3], ["ナイメーヘン", 51.84, 5.86, 3], ["バストーニュ", 50.0, 5.72, 3], ["サン＝ロー", 49.12, -1.09, 3], ["ファレーズ", 48.89, -0.2, 3], ["ル・アーヴル", 49.49, 0.11, 3], ["カレー", 50.95, 1.86, 3], ["ダンケルク", 51.03, 2.38, 3], ["ロリアン", 47.75, -3.37, 3], ["サン＝ナゼール", 47.27, -2.21, 3], ["ラ・ロシェル", 46.16, -1.15, 3], ["レマーゲン", 50.58, 7.23, 3], ["キュストリン", 52.57, 14.63, 3], ["ゼーロウ", 52.53, 14.38, 3], ["ハルベ", 52.11, 13.7, 3], ["ポツダム", 52.39, 13.06, 3], ["マクデブルク", 52.13, 11.63, 3], ["トルガウ", 51.56, 13.01, 3], ["グローガウ", 51.66, 16.08, 3], ["オッペルン", 50.67, 17.93, 3], ["ピラウ", 54.65, 19.9, 3], ["ハイリゲンバイル", 54.43, 20.03, 3], ["メーメル", 55.71, 21.13, 3], ["ゴーテンハーフェン", 54.52, 18.53, 3], ["コルベルク", 54.18, 15.58, 3], ["ザモシチ", 50.72, 23.25, 3], ["ブロディ", 50.08, 25.15, 3], ["コヴェリ", 51.21, 24.71, 3], ["ロヴノ", 50.62, 26.25, 3], ["タルノポリ", 49.55, 25.59, 3], ["カメネツ＝ポドリスキー", 48.68, 26.58, 3], ["チェルカースィ", 49.44, 32.06, 3], ["コルスン", 49.42, 31.26, 3], ["ニコポリ", 47.57, 34.4, 3], ["クリヴォイ・ログ", 47.91, 33.39, 3], ["ニコラエフ", 46.98, 32.0, 3], ["ヘルソン", 46.64, 32.62, 3], ["ペレコプ", 46.17, 33.69, 3], ["タガンログ", 47.21, 38.94, 3], ["スターリノ", 48.0, 37.8, 3], ["ベルゴロド", 50.6, 36.59, 3], ["イジューム", 49.21, 37.26, 3], ["デミャンスク", 57.64, 32.47, 3], ["スターラヤ・ルッサ", 57.99, 31.36, 3], ["ホルム", 57.15, 31.18, 3], ["ヴェリキエ・ルーキ", 56.34, 30.54, 3], ["ネヴェリ", 56.02, 29.92, 3], ["ポロツク", 55.49, 28.79, 3], ["オルシャ", 54.51, 30.42, 3], ["ロガチョフ", 53.09, 30.05, 3], ["ジロビン", 52.89, 30.02, 3], ["ピンスク", 52.11, 26.1, 3], ["ブレスト＝リトフスク", 52.1, 23.69, 3], ["グロドノ", 53.68, 23.83, 3], ["ビャウィストク", 53.13, 23.16, 3], ["ナルヴァ", 59.38, 28.19, 3], ["ルーガ", 58.74, 29.85, 3], ["ヴォルホフ", 59.92, 32.34, 3], ["チフヴィン", 59.64, 33.51, 3], ["シュリッセリブルク", 59.94, 31.03, 3], ["ペツァモ", 69.55, 31.13, 3], ["キルケネス", 69.73, 30.05, 3], ["ロヴァニエミ", 66.5, 25.73, 3], ["サッラ", 66.83, 28.67, 3], ["ヴィボルグ", 60.71, 28.75, 3], ["セーケシュフェヘールヴァール", 47.19, 18.41, 3], ["エステルゴム", 47.79, 18.74, 3], ["ナジカニジャ", 46.45, 16.99, 3], ["ニシュ", 43.32, 21.9, 3], ["オシエク", 45.55, 18.69, 3], ["モスタル", 43.34, 17.81, 3], ["ティラナ", 41.33, 19.82, 3], ["リミニ", 44.06, 12.57, 3], ["ペスカーラ", 42.46, 14.21, 3], ["オルトーナ", 42.36, 14.4, 3], ["サレルノ", 40.68, 14.77, 3], ["ピサ", 43.72, 10.4, 3], ["ヴェローナ", 45.44, 10.99, 3], ["メッシーナ", 38.19, 15.55, 3], ["カターニア", 37.5, 15.09, 3], ["ビゼルト", 37.27, 9.87, 3], ["ガベス", 33.88, 10.1, 3], ["カセリーヌ", 35.17, 8.84, 3], ["メルサ・マトルーフ", 31.35, 27.24, 3], ["ガザラ", 32.15, 23.12, 3], ["エル・アゲイラ", 30.25, 19.2, 3], ["シルト", 31.21, 16.59, 3], ["デルナ", 32.76, 22.64, 3]];
+const parseLand=L=>L.split('|').map(r=>r.split(' ').map(p=>{const [a,b]=p.split(',');return [+a*KX,-(+b)]}));
+const land=parseLand(LAND);
+function toPath(rings){const P=new Path2D();for(const r of rings){r.forEach((q,i)=>i?P.lineTo(q[0],q[1]):P.moveTo(q[0],q[1]));P.closePath()}return P}
+const landP50=toPath(land);const bordP=(()=>{const P=new Path2D();if(window.BORDERS)for(const r of window.BORDERS.split('|')){r.split(' ').forEach((p,i)=>{const [a,b]=p.split(',');const x=+a*KX,y=-(+b);i?P.lineTo(x,y):P.moveTo(x,y)})}return P})();function drawBorders(c){c.save();c.setTransform(DPR*V.s,0,0,DPR*V.s,DPR*V.x,DPR*V.y);c.strokeStyle='rgba(222,206,170,.6)';c.lineWidth=1.2/V.s;c.setLineDash([5/V.s,3/V.s]);c.stroke(bordP);c.restore()}let landP10=null;
+function landP(){if(V.s>=36&&window.LAND10){if(!landP10)landP10=toPath(parseLand(window.LAND10));return landP10}return landP50}
+const V={s:1,x:0,y:0};let W=0,H=0,DPR=1;
+function fitInitial(){ // fit lon -6..44, lat 35..67
+  const x0=-6*KX,x1=44*KX,y0=-67,y1=-35; const s=Math.min(W/(x1-x0),H/(y1-y0))*1.0;
+  V.s=s;V.x=W/2-(x0+x1)/2*s;V.y=H/2-(y0+y1)/2*s+ (W<600?20:0);}
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;if(!V.init){fitInitial();V.init=1}drawMap()}
+const proj=(lat,lon)=>[lon*KX*V.s+V.x,-lat*V.s+V.y];
+const LABELS=[['フランス',46.8,2.4],['ドイツ帝国',51.6,10.4],['オーストリア＝ハンガリー',47.5,18.2],['ロシア帝国',55.5,35],['イタリア',42.8,12.6],['オスマン帝国',38.8,33],['ブルガリア',42.7,25.3],['ルーマニア',45.6,24.8],['セルビア',43.9,20.8],['ベルギー',50.6,4.6],['イギリス',53,-1.6],['ギリシア',39.6,22],['スイス',46.7,8.1],['オランダ',52.3,5.6],['スペイン',40,-3.8],['エジプト',27.5,29.5],['スウェーデン',62.5,15.5],['ペルシア',33,53]];
+let clusters=[];let evHits=[];
+function star(c,x,y,r){c.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,rr=i%2?r*0.45:r;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.closePath()}
+function drawEvents(c){evHits=[];const t=Math.floor(S.t);const fs=getComputedStyle(document.body).getPropertyValue('--mincho');const placed=[];
+  const on=EVS.filter(ev=>evOn(ev)).sort((a,b)=>(b.lab||0)-(a.lab||0)||(b.d.length-a.d.length));for(const ev of on){const [x0,y0]=proj(PL[ev.p][0],PL[ev.p][1]);const x=x0,y=y0-18;const big=!!ev.lab;const nm=ev.n.replace(/（[^）]*）/g,'');
+    star(c,x,y,big?9:6.5);c.fillStyle=big?'#c9a45c':'#b8955a';c.fill();c.lineWidth=2;c.strokeStyle='#1b2530';c.stroke();
+    c.font=(big?'600 12px ':'500 11px ')+fs;const w=c.measureText(nm).width;let lx=x+12,ly=y;const r=[lx,ly-8,w,16];
+    if(!placed.some(q=>r[0]<q[0]+q[2]&&q[0]<r[0]+r[2]&&r[1]<q[1]+q[3]&&q[1]<r[1]+r[3])&&lx+w<W-4){placed.push(r);c.lineWidth=3;c.strokeStyle='#1b2530';c.textAlign='left';c.textBaseline='middle';c.strokeText(nm,lx,ly);c.fillStyle=big?'#e9d3a1':'#d8c49a';c.fillText(nm,lx,ly)}
+    evHits.push({x,y,ev})}}
+const off=document.createElement('canvas'),octx=off.getContext('2d');
+function landFill(c){c.save();c.setTransform(DPR*V.s,0,0,DPR*V.s,DPR*V.x,DPR*V.y);c.fill(landP(),'evenodd');c.restore()}
+function chunkPath(c,ch){c.beginPath();ch.forEach(k=>{k.p.forEach(([lo,la],i)=>{const [x,y]=proj(la,lo);i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath()})}
+function drawKessel(c){const t=Math.floor(S.t);const ks=(FR.kessel||[]).filter(k=>k.s<=t&&t<k.e);if(!ks.length)return;
+  c.save();c.lineJoin='round';
+  for(const k of ks){c.beginPath();for(const r of k.p){r.forEach(([lo,la],i)=>{const [x,y]=proj(la,lo);i?c.lineTo(x,y):c.moveTo(x,y)});c.closePath()}
+    c.setLineDash(k.k==='k'?[5,3]:[2,3]);c.lineWidth=1.8;c.strokeStyle=k.k==='k'?'rgba(255,107,94,.95)':'rgba(255,170,120,.85)';c.stroke();c.fillStyle=k.k==='k'?'rgba(255,107,94,.12)':'rgba(255,170,120,.08)';c.fill('nonzero')}
+  c.setLineDash([]);c.font='600 11px '+getComputedStyle(document.body).getPropertyValue('--sans');c.textAlign='center';c.textBaseline='bottom';
+  for(const k of ks){if(V.s<14&&k.k!=='k')continue;let mx=0,my=0,n=0,top=1e9;for(const r of k.p)for(const [lo,la] of r){const [x,y]=proj(la,lo);mx+=x;my+=y;n++;if(y<top)top=y}mx/=n;
+    const lab=k.n.replace(/包囲陣|包囲地/,'')+(k.k==='k'?'（包囲）':'（孤立）');c.lineWidth=3;c.strokeStyle='#1b2530';c.strokeText(lab,mx,top-3);c.fillStyle=k.k==='k'?'#ff8f84':'#ffb98a';c.fillText(lab,mx,top-3)}
+  c.restore()}
+const off2=document.createElement('canvas'),octx2=off2.getContext('2d');
+function terrTo(o,cvs,act){if(cvs.width!==cv.width||cvs.height!==cv.height){cvs.width=cv.width;cvs.height=cv.height}o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,cvs.width,cvs.height);o.setTransform(DPR,0,0,DPR,0,0);
+  o.globalCompositeOperation='source-over';o.fillStyle='rgba(201,164,92,0.30)';chunkPath(o,act.filter(k=>k.k!=='ally'));o.fill('nonzero');
+  o.fillStyle='rgba(201,164,92,0.13)';chunkPath(o,act.filter(k=>k.k==='ally'));o.fill('nonzero');
+  o.globalCompositeOperation='destination-in';o.fillStyle='#000';landFill(o);o.globalCompositeOperation='source-over'}
+function drawSphere(c){const t=S.t;const ph=frontPhase(t);const act=activeChunks(t);terrTo(octx,off,act);
+  c.save();c.setTransform(1,0,0,1,0,0);if(ph.n&&ph.a>0){terrTo(octx2,off2,activeChunks(ph.n.t));c.globalAlpha=1-ph.a;c.drawImage(off,0,0);c.globalAlpha=ph.a;c.drawImage(off2,0,0)}else c.drawImage(off,0,0);c.restore();
+  // front lines
+  const f=frontState(t);c.strokeStyle='#e0b866';c.lineWidth=1.8;c.lineJoin='round';c.beginPath();
+  for(const l of f.l){for(let i=0;i<l.length;i+=2){const [x,y]=proj(l[i+1],l[i]);i?c.lineTo(x,y):c.moveTo(x,y)}}c.stroke();
+  // perimeters
+  const fs=getComputedStyle(document.body).getPropertyValue('--mincho');
+  for(const pm of FR.perim){if(!(pm.s<=Math.floor(t)&&Math.floor(t)<pm.e))continue;c.setLineDash([7,6]);c.strokeStyle='rgba(224,184,102,.75)';c.lineWidth=1.6;c.beginPath();
+    pm.p.forEach(([lo,la],i)=>{const [x,y]=proj(la,lo);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();c.setLineDash([]);
+    const a=pm.p[2],b=pm.p[3];const [x,y]=proj((a[1]+b[1])/2,(a[0]+b[0])/2);c.font='600 12px '+fs;c.fillStyle='rgba(224,184,102,.95)';c.textAlign='left';c.textBaseline='middle';
+    const tx=Math.min(x+8,W-c.measureText(pm.n).width-8);c.fillText(pm.n,tx,y)}
+}
+// 鉄道の区間ごとに、その月に日本側の勢力圏（占領地・勢力下・同盟国を含む）の中にあるかを判定する
+const RPIECE=RAIL.map(r=>{const out=[];for(let i=0;i+1<r.p.length;i++){const a=r.p[i],b=r.p[i+1];const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/0.25));
+  for(let k=0;k<n;k++){const f0=k/n,f1=(k+1)/n,fm=(k+.5)/n;out.push([a[0]+(b[0]-a[0])*f0,a[1]+(b[1]-a[1])*f0,a[0]+(b[0]-a[0])*f1,a[1]+(b[1]-a[1])*f1,a[0]+(b[0]-a[0])*fm,a[1]+(b[1]-a[1])*fm])}}return out});
+function inPoly(lo,la,P){let ins=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const xi=P[i][0],yi=P[i][1],xj=P[j][0],yj=P[j][1];if(((yi>la)!==(yj>la))&&(lo<(xj-xi)*(la-yi)/(yj-yi)+xi))ins=!ins}return ins}
+const RCTL={};
+function railCtl(t){t=Math.floor(t);if(RCTL[t])return RCTL[t];const act=activeChunks(t);
+  return RCTL[t]=RPIECE.map(ps=>ps.map(q=>act.some(ch=>inPoly(q[5],q[4],ch.p))))}
+function drawRail(c){const t=Math.floor(S.t);c.save();c.lineJoin='round';c.lineCap='butt';const ctl=railCtl(t);const live=RAIL.filter(r=>r.s<=t&&t<r.e).sort((a,b)=>(a.k==='rail')-(b.k==='rail'));
+  const run=(ri,want,draw)=>{const ps=RPIECE[ri],st=ctl[ri];c.beginPath();let on=false;for(let k=0;k<ps.length;k++){if(st[k]!==want){on=false;continue}const q=ps[k];const [x0,y0]=proj(q[0],q[1]),[x1,y1]=proj(q[2],q[3]);if(!on){c.moveTo(x0,y0);on=true}c.lineTo(x1,y1)}draw()};
+  for(const r of live){const ri=RAIL.indexOf(r);
+    if(r.k==='abn'){run(ri,true,()=>{c.setLineDash([]);c.lineWidth=V.s>=40?3.6:2.8;c.strokeStyle='rgba(20,28,36,.75)';c.stroke();c.lineWidth=V.s>=40?1.8:1.4;c.strokeStyle='rgba(224,168,79,.85)';c.stroke()});
+      run(ri,false,()=>{c.setLineDash([1.5,3.5]);c.lineWidth=1.2;c.strokeStyle='rgba(224,168,79,.35)';c.stroke()});continue}
+    if(r.k==='road'){run(ri,true,()=>{c.setLineDash(V.s>=40?[6,3]:[4,3]);c.lineWidth=V.s>=40?1.5:1.1;c.strokeStyle='rgba(214,170,98,.62)';c.stroke()});
+      run(ri,false,()=>{c.setLineDash([1.5,3.5]);c.lineWidth=1.1;c.strokeStyle='rgba(214,170,98,.28)';c.stroke()});continue}
+    run(ri,true,()=>{c.setLineDash([]);c.lineWidth=V.s>=40?3.4:2.6;c.strokeStyle='rgba(20,28,36,.75)';c.stroke();c.lineWidth=V.s>=40?1.6:1.3;c.strokeStyle='rgba(235,230,218,.62)';c.setLineDash(V.s>=40?[7,4]:[]);c.stroke()});
+    run(ri,false,()=>{c.setLineDash([1.5,3.5]);c.lineWidth=1.2;c.strokeStyle='rgba(235,230,218,.32)';c.stroke()})}
+  c.setLineDash([]);
+  if(S.rname&&V.s>=40){const sans=getComputedStyle(document.body).getPropertyValue('--sans');c.font='10.5px '+sans;c.textAlign='center';c.textBaseline='middle';const placed=[];
+    for(const r of live){const k=Math.floor((r.p.length-1)/2);const a=r.p[k],b=r.p[Math.min(k+1,r.p.length-1)];const [x0,y0]=proj(a[0],a[1]),[x1,y1]=proj(b[0],b[1]);const x=(x0+x1)/2,y=(y0+y1)/2;if(x<0||y<0||x>W||y>H)continue;
+      const nm=r.n.replace(/（.*?）/,'');const w=c.measureText(nm).width;const rr=[x-w/2,y-7,w,14];if(placed.some(q=>rr[0]<q[0]+q[2]&&q[0]<rr[0]+rr[2]&&rr[1]<q[1]+q[3]&&q[1]<rr[1]+rr[3]))continue;placed.push(rr);
+      c.lineWidth=3;c.strokeStyle='#1b2530';c.strokeText(nm,x,y);c.fillStyle='rgba(235,230,218,.72)';c.fillText(nm,x,y)}}
+  c.restore()}
+function chunkAt(x,y){const t=S.t;let hitc=null;for(const k of activeChunks(t)){let inside=false;const P=k.p.map(([lo,la])=>proj(la,lo));for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside}if(inside)hitc=k}return hitc}
+function chunkTip(k,x,y){const ym2=t=>{const [a,b]=ym(t);return a+'年'+b+'月'};tip.textContent=`${k.n}：${k.s===0?'1914年1月以前':ym2(k.s)}〜${k.e>TMAX?'終戦':ym2(k.e-1)}${k.pk==='k'?'（包囲下）':k.pk==='i'?'（孤立した島・要塞）':k.k==='home'?'（中央同盟国の本国）':k.k==='ally'?'（同盟国）':'（占領地・勢力下）'}`;tip.style.display='block';tip.style.left=Math.max(6,Math.min(x+12,W-tip.offsetWidth-6))+'px';tip.style.top=(y+12)+'px'}
+function shapePath(c,type,x,y,r){c.beginPath();
+ if(type==='sec'){c.arc(x,y,r*0.8,0,Math.PI*2);return}
+ if(type==='brig'){c.rect(x-r*1.15,y-r*.55,2.3*r,1.1*r);return}
+ if(type==='ally'){c.rect(x-r*1.5,y-r,3*r,2*r);return}
+ if(type==='cav'){const q=r*1.12;for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();return}
+ if(type==='pzg'){const q=r*1.08;for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();return}
+ if(type==='pz'){c.moveTo(x,y-r*1.25);c.lineTo(x+r*1.25,y);c.lineTo(x,y+r*1.25);c.lineTo(x-r*1.25,y);c.closePath();}
+ else if(type==='mtn'){c.moveTo(x,y-r*1.3);c.lineTo(x+r*1.2,y+r*.9);c.lineTo(x-r*1.2,y+r*.9);c.closePath();}
+ else if(type==='lw'){c.moveTo(x,y+r*1.3);c.lineTo(x+r*1.2,y-r*.9);c.lineTo(x-r*1.2,y-r*.9);c.closePath();}
+ else if(type==='ss'){c.rect(x-r*.92,y-r*.92,1.84*r,1.84*r);}
+ else c.arc(x,y,r,0,Math.PI*2);}
+function drawMap(){
+  if(S.view!=='map')return;
+  const c=ctx;c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#1b2530';c.fillRect(0,0,W,H);
+  // graticule
+  c.strokeStyle='#243039';c.lineWidth=1;c.beginPath();
+  for(let lon=-30;lon<=80;lon+=10){const [x]=proj(0,lon);c.moveTo(x,0);c.lineTo(x,H)}
+  for(let lat=20;lat<=80;lat+=10){const [,y]=proj(lat,0);c.moveTo(0,y);c.lineTo(W,y)}
+  c.stroke();
+  // equator
+  
+  // land
+  c.save();c.setTransform(DPR*V.s,0,0,DPR*V.s,DPR*V.x,DPR*V.y);c.fillStyle='#2e3a44';c.strokeStyle='#4d5b67';c.lineWidth=.8/V.s;c.fill(landP(),'evenodd');c.stroke(landP());c.restore();
+  if(S.sphere)drawSphere(c);drawBorders(c);if(S.sphere)drawKessel(c);
+  if(S.rail)drawRail(c);
+  // region labels
+  c.font=`${Math.max(11,Math.min(16,V.s*0.9))}px ${getComputedStyle(document.body).getPropertyValue('--mincho')}`;c.fillStyle='rgba(163,173,181,.38)';c.textAlign='center';c.textBaseline='middle';
+  for(const [n,la,lo] of LABELS){const [x,y]=proj(la,lo);c.fillText(n,x,y)}
+  {const lim=V.s>=80?3:V.s>=40?2:V.s>=14?1:0;const boxes=[];c.font='11px '+getComputedStyle(document.body).getPropertyValue('--sans');c.textAlign='left';c.textBaseline='middle';for(const [n,la,lo,k] of CITIES){if(k>lim)continue;const [x,y]=proj(la,lo);if(x<-40||y<-20||x>W+40||y>H+20)continue;const w=c.measureText(n).width;const b=[x+4,y-7,w+2,14];if(boxes.some(q=>b[0]<q[0]+q[2]&&q[0]<b[0]+b[2]&&b[1]<q[1]+q[3]&&q[1]<b[1]+b[3]))continue;boxes.push(b);c.fillStyle='rgba(225,218,200,.55)';c.beginPath();c.arc(x,y,1.7,0,Math.PI*2);c.fill();c.lineWidth=2.5;c.strokeStyle='rgba(27,37,48,.75)';c.strokeText(n,x+4,y);c.fillStyle='rgba(214,208,192,.62)';c.fillText(n,x+4,y)}}
+  const t=S.t;
+  // selected track
+  if(S.sel!=null){const d=divs[S.sel];const placed=[];const cs=stateAt(d,t);if(cs){const [cx,cy]=proj(cs.lat,cs.lon);placed.push([cx+12,cy-10,90,20])}for(let k=1;k<d.tr.length;k++){const a=PL[d.tr[k-1][1]],b=PL[d.tr[k][1]];const [x0,y0]=proj(a[0],a[1]),[x1,y1]=proj(b[0],b[1]);const L=S.loss&&d.sl&&d.sl.find(z=>z[0]===k);
+      c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.setLineDash(L?[7,4]:[]);c.lineWidth=L?2.6:2;c.strokeStyle=L?'#ff6b5e':'rgba(255,250,240,.85)';c.stroke();c.setLineDash([]);
+      if(L){const nm='⚓ '+L[2].replace(/（.*?）/,'');c.font='600 11.5px '+getComputedStyle(document.body).getPropertyValue('--sans');const mx=(x0+x1)/2,my=(y0+y1)/2;c.textAlign='left';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#1b2530';c.strokeText(nm,mx+6,my);c.fillStyle='#ff8f84';c.fillText(nm,mx+6,my);placed.push([mx+6,my-8,c.measureText(nm).width,16])}}
+    d.tr.forEach((s,i)=>{const [x,y]=proj(PL[s[1]][0],PL[s[1]][1]);c.beginPath();c.arc(x,y,3.5,0,7);c.fillStyle='#1b2530';c.fill();c.strokeStyle='#fffaf0';c.lineWidth=1.5;c.stroke();
+      if(V.s>9||d.tr.length<7){c.font='11px '+getComputedStyle(document.body).getPropertyValue('--sans');const w=c.measureText(s[1]).width;const r=[x+6,y-14,w,14];
+        if(!placed.some(q=>r[0]<q[0]+q[2]&&q[0]<r[0]+r[2]&&r[1]<q[1]+q[3]&&q[1]<r[1]+r[3])){placed.push(r);c.fillStyle='rgba(255,250,240,.9)';c.textAlign='left';c.fillText(s[1],x+6,y-7)}}});
+  }
+  // divisions -> clusters on screen grid
+  const cell=W<600?18:16;const map=new Map();const lossNow=[];
+  for(const d of divs){if(!visibleType(d))continue;const st=stateAt(d,t);if(!st)continue;const [x,y]=proj(st.lat,st.lon);
+    if(x<-20||y<-20||x>W+20||y>H+20)continue;const k=(d.t==='hq'?'h':d.t==='ally'?'x':'u')+Math.round(x/cell)+','+Math.round(y/cell);
+    let cl=map.get(k);if(!cl){cl={x:0,y:0,items:[],g:new Array(GROUPS.length).fill(0),types:{},ws:0};map.set(k,cl)}cl.items.push(d);cl.ws+=qW(d);if(kzAt(d,t))cl.kz=(cl.kz||0)+1;
+    if(S.loss&&d.sl){const nx=d.tr[st.i+1];if(nx&&t>nx[0]-1&&d.sl.some(z=>z[0]===st.i+1))lossNow.push([x,y])}cl.x+=x;cl.y+=y;cl.g[st.g]++;cl.types[d.t]=(cl.types[d.t]||0)+1}
+  clusters=[...map.values()];
+  for(const cl of clusters){cl.x/=cl.items.length;cl.y/=cl.items.length;let gi=0;cl.g.forEach((v,i)=>{if(v>cl.g[gi])gi=i});cl.gi=gi;
+    let ty='inf',m=0;for(const k in cl.types)if(cl.types[k]>m){m=cl.types[k];ty=k}cl.ty=ty;cl.hq=ty==='hq';}
+  clusters.sort((a,b)=>a.items.length-b.items.length);
+  c.textAlign='center';c.textBaseline='middle';
+  for(const cl of clusters){if(cl.hq)continue;const n=cl.items.length;const wm=cl.ws/n;const r=n>1?Math.min(15,6+Math.sqrt(S.qual?cl.ws:n)*2.6):5.5*(S.qual?.62+.38*wm:1);cl.r=r;
+    shapePath(c,cl.ty,cl.x,cl.y,r);if(cl.ty==='ally'){c.fillStyle='rgba(27,37,48,.85)';c.fill();c.lineWidth=2.2;c.strokeStyle=GCOL[cl.gi];c.stroke();c.beginPath();c.moveTo(cl.x-r*1.5,cl.y-r);c.lineTo(cl.x+r*1.5,cl.y+r);c.moveTo(cl.x+r*1.5,cl.y-r);c.lineTo(cl.x-r*1.5,cl.y+r);c.lineWidth=1.2;c.stroke();const lead=cl.items.find(d=>d.k!=='div')||cl.items[0];if(V.s>=(lead.k==='div'?40:14)){const nm=lead.n.replace(/（.*?）/,'')+(n>1?` 他${n-1}`:'');c.font='italic 11px '+getComputedStyle(document.body).getPropertyValue('--sans');c.textAlign='left';c.lineWidth=3;c.strokeStyle='#1b2530';c.strokeText(nm,cl.x+r*1.5+4,cl.y);c.fillStyle='rgba(235,230,218,.85)';c.fillText(nm,cl.x+r*1.5+4,cl.y);c.textAlign='center'}continue}if(cl.ty==='sec'&&n===1){c.lineWidth=4;c.strokeStyle='#1b2530';c.stroke();c.lineWidth=2.2;c.strokeStyle=GCOL[cl.gi];c.stroke()}else{c.globalAlpha=S.qual?.12+.88*wm:1;c.fillStyle=GCOL[cl.gi];c.fill();c.globalAlpha=1;c.lineWidth=2;c.strokeStyle='#1b2530';c.stroke();
+      if(S.qual&&wm<.8){shapePath(c,cl.ty,cl.x,cl.y,Math.max(2,r-1.3));c.lineWidth=1.3;c.strokeStyle=GCOL[cl.gi];c.stroke()}}
+    if(cl.kz){c.beginPath();c.arc(cl.x,cl.y,r+4.5,0,7);c.setLineDash([3.5,2.5]);c.lineWidth=2;c.strokeStyle='#ff6b5e';c.stroke();c.setLineDash([])}
+    if(n>1){c.fillStyle='#fff';c.font='600 '+(r>10?12:11)+'px '+getComputedStyle(document.body).getPropertyValue('--sans');c.fillText(n,cl.x,cl.y+(cl.ty==='mtn'?2:cl.ty==='lw'?-1.5:0.5))}}
+  for(const [x,y] of lossNow){c.beginPath();c.arc(x,y,10,0,7);c.setLineDash([3,3]);c.lineWidth=2;c.strokeStyle='#ff6b5e';c.stroke();c.setLineDash([])}
+  drawHQ(c);
+  if(S.ev)drawEvents(c);else evHits=[];
+  // selected marker
+  if(S.sel!=null){const st=stateAt(divs[S.sel],t);if(st){const [x,y]=proj(st.lat,st.lon);c.beginPath();c.arc(x,y,11,0,7);c.strokeStyle='#fffaf0';c.lineWidth=2.5;c.stroke();
+    c.font='600 13px '+getComputedStyle(document.body).getPropertyValue('--mincho');c.textAlign='left';c.fillStyle='#fffaf0';c.lineWidth=3;c.strokeStyle='#1b2530';c.strokeText(divs[S.sel].n.replace(/（.*?）/,''),x+15,y);c.fillText(divs[S.sel].n.replace(/（.*?）/,''),x+15,y)}}
+}
+// HQ flags: pole stands on the location, flag flies up-right
+function drawHQ(c){const sans=getComputedStyle(document.body).getPropertyValue('--sans');const hs=clusters.filter(cl=>cl.hq);
+  hs.sort((a,b)=>Math.min(...b.items.map(d=>HQR[d.k]))-Math.min(...a.items.map(d=>HQR[d.k])));
+  const lab=[];
+  for(const cl of hs){const n=cl.items.length;const top=Math.min(...cl.items.map(d=>HQR[d.k]));const ph=top===0?22:top===1?19:16;const fw=n>1?17:top===0?15:13,fh=top===0?11:10;
+    const x=cl.x,y=cl.y;cl.hx=x+fw/2;cl.hy=y-ph+fh/2;cl.r=Math.max(fw,ph)/2;
+    c.beginPath();c.moveTo(x,y+1);c.lineTo(x,y-ph);c.lineWidth=3.5;c.strokeStyle='#1b2530';c.stroke();c.lineWidth=1.6;c.strokeStyle='#fffaf0';c.stroke();
+    c.beginPath();if(top===0){c.rect(x,y-ph,fw,fh)}else{c.moveTo(x,y-ph);c.lineTo(x+fw,y-ph);c.lineTo(x+fw-(top===1?0:4),y-ph+fh/2);c.lineTo(x+fw,y-ph+fh);c.lineTo(x,y-ph+fh);c.closePath()}
+    c.fillStyle=GCOL[cl.gi];c.fill();c.lineWidth=1.6;c.strokeStyle='#1b2530';c.stroke();
+    if(top<=1&&n===1){c.beginPath();c.arc(x+fw*0.42,y-ph+fh/2,2.2,0,7);c.fillStyle='#fffaf0';c.fill()}
+    if(n>1){c.fillStyle='#fff';c.font='600 10px '+sans;c.textAlign='center';c.textBaseline='middle';c.fillText(n,x+fw*0.45,y-ph+fh/2+.5)}
+    if(V.s>=42||top===0&&V.s>=18||top===1&&V.s>=30){const nm=n>1?cl.items.slice().sort((a,b)=>HQR[a.k]-HQR[b.k])[0].n+(n>1?` 他${n-1}`:''):cl.items[0].n;c.font='600 11px '+sans;const w=c.measureText(nm).width;const rr=[x+fw+3,y-ph-1,w,13];
+      if(!lab.some(q=>rr[0]<q[0]+q[2]&&q[0]<rr[0]+rr[2]&&rr[1]<q[1]+q[3]&&q[1]<rr[1]+rr[3])&&rr[0]+w<W-2){lab.push(rr);c.textAlign='left';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#1b2530';c.strokeText(nm,rr[0],y-ph+fh/2);c.fillStyle='#e7ecef';c.fillText(nm,rr[0],y-ph+fh/2)}}}
+}
+// map interaction
+const ptrs=new Map();let gest=null,moved=false;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);moved=false;gest=snapshot()});
+cv.addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId)){hover(e);return}
+  const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);
+  if(ptrs.size===1){const dx=e.offsetX-prev[0],dy=e.offsetY-prev[1];if(Math.abs(dx)+Math.abs(dy)>0.5)moved=true;V.x+=dx;V.y+=dy;}
+  else if(ptrs.size===2){moved=true;const [a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);const cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2;
+    if(gest&&gest.d){const ns=Math.max(4,Math.min(600,gest.s*d/gest.d));V.x=cx-(gest.cx-gest.x)*ns/gest.s;V.y=cy-(gest.cy-gest.y)*ns/gest.s;V.s=ns}}
+  drawMap()});
+function snapshot(){const v=[...ptrs.values()];if(v.length===2){const [a,b]=v;return{d:Math.hypot(a[0]-b[0],a[1]-b[1]),cx:(a[0]+b[0])/2,cy:(a[1]+b[1])/2,s:V.s,x:V.x,y:V.y}}return null}
+cv.addEventListener('pointerdown',()=>{gest=snapshot()});
+const endPtr=e=>{const had=ptrs.has(e.pointerId);ptrs.delete(e.pointerId);gest=snapshot();if(had&&!moved&&ptrs.size===0&&e.type==='pointerup')tapAt(e.offsetX,e.offsetY)};
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+cv.addEventListener('wheel',e=>{e.preventDefault();const f=Math.exp(-e.deltaY*0.0015);const ns=Math.max(4,Math.min(600,V.s*f));V.x=e.offsetX-(e.offsetX-V.x)*ns/V.s;V.y=e.offsetY-(e.offsetY-V.y)*ns/V.s;V.s=ns;drawMap()},{passive:false});
+function hit(x,y){let best=null,bd=1e9;for(const cl of clusters){const d=cl.hq?Math.hypot(cl.hx-x,cl.hy-y)+2:Math.hypot(cl.x-x,cl.y-y);if(d<Math.max(cl.r+8,16)&&d<bd){bd=d;best=cl}}return best}
+const tip=document.getElementById('tip');
+function hover(e){if(e.pointerType!=='mouse')return;const cl=hit(e.offsetX,e.offsetY);if(!cl){const k=S.sphere&&chunkAt(e.offsetX,e.offsetY);if(k)chunkTip(k,e.offsetX,e.offsetY);else tip.style.display='none';return}
+  const st=stateAt(cl.items[0],S.t);const names=cl.items.slice(0,4).map(d=>d.n.replace(/（.*?）/,'')).join('、')+(cl.items.length>4?` ほか${cl.items.length-4}`:'');
+  tip.textContent=`${st.p}（${GROUPS[st.g].short}）：${names}`;tip.style.display='block';const r=cv.getBoundingClientRect();
+  tip.style.left=Math.min(e.clientX-r.left+14,W-tip.offsetWidth-6)+'px';tip.style.top=(e.clientY-r.top+14)+'px';}
+cv.addEventListener('pointerleave',()=>tip.style.display='none');
+let tipTimer=0;function tapAt(x,y){const eh=evHits.find(h=>Math.hypot(h.x-x,h.y-y)<16);if(eh){showEvent(eh.ev);return}const cl=hit(x,y);if(!cl){const k=S.sphere&&chunkAt(x,y);if(k){chunkTip(k,x,y);clearTimeout(tipTimer);tipTimer=setTimeout(()=>tip.style.display='none',2600)}else tip.style.display='none';return}if(cl.items.length===1)select(cl.items[0].i);else showCluster(cl)}
+
+// ================= SHEET =================
+const sheet=document.getElementById('sheet'),sSeal=document.getElementById('sSeal'),sName=document.getElementById('sName'),sSub=document.getElementById('sSub'),sBody=document.getElementById('sBody');
+document.getElementById('close').onclick=()=>{S.ihq=false;sheet.classList.remove('open');document.body.classList.remove('sheet-open');render()};
+function sealHTML(el,code){const c=(code||'').replace(/（.*$/,'');el.textContent=c&&c!=='―'?c:'―';el.className='seal'+(c.length>1?' s2':'')+(!c||c==='―'?' none':'')}
+function showCluster(cl){S.pane='cluster';const st=stateAt(cl.items[0],S.t);sealHTML(sSeal,cl.items.length+'');sSeal.className='seal';sName.textContent=st.p+' 周辺';
+  sSub.textContent=`${fmt(Math.floor(S.t))}・${cl.items.length}個`;
+  sBody.innerHTML='<div id="cluster"><ul>'+cl.items.sort((a,b)=>a.i-b.i).map(d=>{const s=stateAt(d,S.t);return `<li><button data-i="${d.i}"><span class="dot" style="background:${GCOL[s.g]}"></span><span class="nm" style="font-size:15px">${d.n}</span><span class="sub" style="margin-left:auto">${s.p}・${d.c}</span></button></li>`}).join('')+'</ul></div>';
+  sBody.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>select(+b.dataset.i));sheet.classList.add('open');document.body.classList.add('sheet-open');sBody.scrollTop=0}
+function showEvent(ev){S.ihq=false;S.pane='ev';S.evCur=ev;sealHTML(sSeal,KSH[ev.k]||'✸');sSeal.className='seal';sName.textContent=ev.n;sSub.textContent=`${ev.k||'作戦'}・${evDate(ev)}・${ev.p}`;
+  const days=Math.round((ev.fe-ev.fs)*30.44);
+  sBody.innerHTML=`<p class="summary">${ev.x}</p><dl class="facts"><dt>期間</dt><dd>${evDate(ev)}${ev.ds&&days>1?`（約${days}日）`:''}</dd><dt>場所</dt><dd>${ev.p}</dd>${ev.o?`<dt>相手</dt><dd>${ev.o}</dd>`:''}${ev.c?`<dt>指揮官</dt><dd>${ev.c}</dd>`:''}${ev.r?`<dt>結果</dt><dd>${ev.r}</dd>`:''}</dl><h3>参加した部隊（${ev.d.length}）</h3><div id="cluster"><ul>`+ev.d.map(id=>{const d=byId[id];const st=stateAt(d,(ev.fs+ev.fe)/2)||stateAt(d,ev.fs)||stateAt(d,ev.e);return `<li><button data-i="${d.i}"><span class="dot" style="background:${st?GCOL[st.g]:'#555'}"></span><span class="nm" style="font-size:15px">${d.n}</span><span class="sub" style="margin-left:auto">${d.c&&d.c!=='―'?d.c:''}</span></button></li>`}).join('')+'</ul></div>';
+  sBody.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>select(+b.dataset.i,true));if(!evOn(ev)){const m=Math.floor(ev.fs+1e-6);S.t=m+0.5;slider.value=m}sheet.classList.add('open');document.body.classList.add('sheet-open');sBody.scrollTop=0;render()}
+const IHQ_ORG=[['参謀本部','作戦・用兵を担う統帥の機関。大本営陸軍部の中核',['参謀総長','参謀次長','第1部長（作戦）','作戦課長']],['陸軍省','予算・編制・人事など軍政を担う',['陸軍大臣','陸軍次官','軍務局長','人事局長','兵務局長']],['教育総監部','教育と兵科の監督',['教育総監']],['陸軍航空総監部','航空の教育（1938年12月〜1945年4月）',['陸軍航空総監']]];
+function showIHQ(){S.sel=null;S.ihq=true;S.pane='ihq';const t=Math.floor(S.t);sealHTML(sSeal,'営');sSeal.className='seal';sName.textContent='大本営・陸軍中央';
+  sSub.textContent=`${fmt(t)}・参謀本部と陸軍省の主な人事`;
+  const per=r=>`<span class="ym">${r[4]<0?'1914年1月以前':fmt(r[4])}〜${r[5]>TMAX?'終戦':fmt(r[5])}</span>`;
+  const cur=p=>IHQ.filter(r=>r[1]===p&&r[4]<=t&&t<r[5]).map(r=>r[2]).join('、')||'<span class="gone">―</span>';
+  let h=`<p class="summary">${t<74?'大本営は1937年11月に設置された。それまでは参謀本部（統帥）と陸軍省（軍政）が並び立ち、教育総監と合わせて陸軍三長官と呼ばれた。':'大本営（1937年11月設置）の陸軍部は参謀本部が担い、陸軍大臣も構成員に加わった。'}</p>`;
+  h+=`<h3>${fmt(t)}の顔ぶれ</h3><dl class="facts">`+IHQ_ORG.flatMap(o=>o[2]).map(p=>`<dt>${p}</dt><dd>${cur(p)}</dd>`).join('')+`</dl>`;
+  for(const [o,desc,ps] of IHQ_ORG){h+=`<h3>${o}</h3><p class="mini">${desc}</p>`;
+    for(const p of ps){const rows=IHQ.filter(r=>r[1]===p);if(!rows.length)continue;
+      h+=`<h4 class="ih">${p}</h4><ol class="cmd">${rows.map(r=>`<li class="${r[4]<=t&&t<r[5]?'now':''}">${per(r)}<span>${r[2]}${r[3]?' '+r[3]:''}</span></li>`).join('')}</ol>`}}
+  h+=`<p class="mini">参謀総長・陸軍大臣・陸軍次官・軍務局長・人事局長・兵務局長・教育総監・陸軍航空総監は日本語版Wikipediaの各一覧から抽出しました。参謀次長・第1部長・作戦課長はまとまった一覧がないため、各人物の記事と一般的な戦史から組み立てており、交代の月に前後のずれがありえます（作戦課長は1936年の改組で戦争指導課と分かれた時期を簡略化しています）。</p>`;
+  sBody.innerHTML=h;sheet.classList.add('open');document.body.classList.add('sheet-open');sBody.scrollTop=0;render()}
+function select(i,keepTime){S.sel=i;S.ihq=false;S.pane='unit';const d=divs[i];
+  if(!keepTime){const st=startT(d);if(S.t<st)S.t=st+0.05;if(d.e!=null&&S.t>=d.e)S.t=d.e-0.5;slider.value=Math.floor(S.t)}
+  sealHTML(sSeal,sealOf(d));sName.textContent=d.n;sSub.textContent=tlabel(d)+(d.c?`・${d.c}`:'');
+  renderSheet();sheet.classList.add('open');document.body.classList.add('sheet-open');sBody.scrollTop=0;render();}
+const ubtn=(u,t)=>{const s=stateAt(u,t);return `<button class="tag" data-i="${u.i}">${u.n.replace(/（.*?）/,'')}${s?`<span class="tw2">・${s.p}</span>`:''}</button>`};
+function sheetExtra(d,t){let h='';
+  if(d.t==='hq'){const sub=divs.filter(u=>u!==d&&stateAt(u,t)&&supAt(u,t)===d.an);const hq=sub.filter(u=>u.t==='hq').sort((a,b)=>HQR[a.k]-HQR[b.k]||a.i-b.i),un=sub.filter(u=>u.t!=='hq').sort((a,b)=>a.i-b.i);
+    h+=`<h3>${fmt(t)}の直轄部隊（${sub.length}）</h3>`+(sub.length?(hq.length?`<div class="tags">${hq.map(u=>ubtn(u,t)).join('')}</div>`:'')+(un.length?`<div class="tags">${un.map(u=>ubtn(u,t)).join('')}</div>`:''):(d.ot&&d.ot.some(o=>o[0]<=t&&t<o[1])?'<p class="mini">この年月に直轄する師団・旅団はありません。下の「師団・旅団以外の主な部隊」を見てください。</p>':'<p class="mini">この年月に直轄として収録している部隊はありません。</p>'))
+    if(d.ot)h+=`<h3>師団・旅団以外の主な部隊</h3><ol class="cmd ot">${d.ot.map(o=>{const now=o[0]<=t&&t<o[1];return `<li class="${now?'now':''}"><span class="ym">${o[0]===0?'1914年1月時点':fmt(o[0])}〜${o[1]>TMAX?'終戦':fmt(o[1]-1)}</span><span>${o[2]}</span></li>`}).join('')}</ol>`}
+  {let r=d,seen=new Set([d.id]);while(r.from&&r.from.length&&!seen.has(r.from[0].id)){r=r.from[0];seen.add(r.id)}const ch=[r];seen=new Set([r.id]);while(ch[ch.length-1].to&&!seen.has(ch[ch.length-1].to)){const n=byId[ch[ch.length-1].to];if(!n)break;ch.push(n);seen.add(n.id)}
+   if(ch.length>1)h+=`<h3>改編の系譜</h3><ol class="lineage">${ch.map(k=>`<li${k===d?' class="cur"':''}><button class="tag" data-i="${k.i}">${k.n}</button><span class="ym">${fmt(startT(k))}〜${k.e!=null?fmt(k.e-1):'終戦'}</span></li>`).join('')}</ol>`;
+   const oth=(d.from||[]).filter(k=>!ch.includes(k));if(oth.length)h+=`<h3>前身・基幹となった部隊</h3><div class="tags">${oth.map(k=>`<button class="tag" data-i="${k.i}">${k.n}</button>`).join('')}</div>`}
+  if(d.par){const p=byId[d.par];h+=`<h3>派出元</h3><div class="tags"><button class="tag" data-i="${p.i}">${p.n}</button></div>`}
+  if(d.kids.length)h+=`<h3>派出した支隊・派遣隊</h3><div class="tags">${d.kids.map(k=>`<button class="tag" data-i="${k.i}">${k.n}（${fmt(startT(k))}〜）</button>`).join('')}</div>`;
+  if(d.evs.length)h+=`<h3>参加した作戦・戦闘</h3><div class="tags">${d.evs.map((e,k)=>`<button class="tag ev" data-ev="${EVS.indexOf(e)}">${e.n}（${ym(e.s)[0]}）</button>`).join('')}</div>`;
+  if(d.ob.length){const cur=supAt(d,t);h+=`<h3>上級部隊の推移</h3><ol class="cmd">${d.ob.map((o,k)=>{const nx=d.ob[k+1];const now=o[0]<=t&&(!nx||t<nx[0]);return `<li class="${now?'now':''}"><span class="ym">${o[0]===0?'1914年1月時点':fmt(o[0])}〜</span><span>${o[1]}</span></li>`}).join('')}</ol><p class="mini">${fmt(t)}の指揮系統：${chainAt(d,t).slice().reverse().join(' → ')}</p>`}
+  const per=r=>`<span class="ym">${r[2]<0?'1914年1月以前':fmt(r[2])}〜${r[3]>TMAX?'終戦':fmt(r[3])}</span>`;
+  const li=r=>{const now=r[2]<=t&&t<r[3];return `<li class="${now?'now':''}">${per(r)}<span>${r[0]}${r[1]?' '+r[1]:''}</span></li>`};
+  if(d.cm.length)h+=`<h3>${d.t==='hq'?'歴代司令官':'歴代師団長'}（1914〜18年）</h3><ol class="cmd">${d.cm.map(li).join('')}</ol>`;
+  if(d.st&&d.st.length){const G=[];for(const r of d.st){let g=G.find(x=>x.r===r[0]);if(!g)G.push(g={r:r[0],rows:[]});g.rows.push([r[1],r[2],r[3],r[4]])}
+    const lab=r=>d.k==='gen'&&/^参謀(長|副長)$/.test(r)?(d.an==='関東軍'?r+'・総'+r:'総'+r):r;
+    const head=G.filter(g=>g.r==='参謀長'),rest=G.filter(g=>g.r!=='参謀長');
+    for(const g of head)h+=`<h3>歴代${lab(g.r)}</h3><ol class="cmd">${g.rows.map(li).join('')}</ol>`;
+    if(rest.length){const nowN=rest.flatMap(g=>g.rows.filter(r=>r[2]<=t&&t<r[3]).map(r=>r[0]));
+      h+=`<details class="staff"${S.openStaff?' open':''}><summary>${rest.map(g=>lab(g.r)).join('・')}（${rest.reduce((a,g)=>a+g.rows.length,0)}名）${nowN.length?`<span class="mini">　${fmt(t)}：${nowN.slice(0,3).join('、')}${nowN.length>3?' ほか':''}</span>`:''}</summary>`+rest.map(g=>`<h4>${lab(g.r)}</h4><ol class="cmd">${g.rows.map(li).join('')}</ol>`).join('')+`</details>`}}
+  return h}
+function renderSheet(){if(S.sel==null||S.pane!=='unit')return;const d=divs[S.sel];const t=Math.floor(S.t);const st=stateAt(d,S.t);
+  const [fy,fm]=/^\d{4}-\d{2}$/.test(d.f)?d.f.split('-').map(Number):[1914,1];const fdate=/^\d{4}-\d{2}$/.test(d.f);
+  const status=d.es?d.es:d.ek==='annihilated'?`${fmt(d.e-1)}ごろ 壊滅`:d.ek==='surr'?'1918年 降伏':d.to?`${fmt(d.e)} ${byId[d.to].n}へ改編`:d.ek==='disbanded'?`${fmt(d.e)} ${d.t==='hq'||d.t==='brig'||d.t==='arm'?'廃止・改編':'解隊'}`:'終戦時に存続';const kzs=(d.kz||[]).map(z=>`${z[2]}（${fmt(z[0])}${z[1]-1>z[0]?'〜'+fmt(z[1]-1):''}）`);
+  let rows=d.tr.map((s,k)=>{const g=d.nt||0;const now=st&&st.i===k;return `<li class="${now?'now':''}" style="--c:${GCOL[g]}"><button data-t="${s[0]}"><span class="ym">${s[0]===0&&fy<1914?'1914年1月時点':fmt(s[0])}</span><span>${s[1]}</span><span class="rg">${PL[s[1]][2]}</span></button></li>`+(d.sl||[]).filter(z=>z[0]===k).map(z=>`<li class="loss">⚓ <b>${z[2]}</b>${z[1]==='k'?'（兵員の大量海没）':'（装備・物資の大損害）'}：${z[3]}</li>`).join('')}).join('');
+  if(d.e!=null) rows+=`<li class="end"><button data-t="${Math.max(0,d.e-1)}"><span class="ym">${fmt(d.e)}</span><span>${d.ek==='annihilated'?'壊滅':d.ek==='surr'?'降伏':d.to?(byId[d.to].t==='brig'||byId[d.to].t==='arm'?'旅団へ改編':'師団へ改編'):d.t==='hq'||d.t==='brig'||d.t==='arm'?'廃止・改編':'解隊'}</span></button></li>`;
+  sBody.innerHTML=`<dl class="facts">
+   <dt>編成</dt><dd>${fdate?fy+'年'+fm+'月':d.f}・${d.b}</dd>${d.q?`<dt>編制区分</dt><dd>${QCAT[d.q][0]}<br><span class="qt">${TIER[QCAT[d.q][1]].l}（${TIER[QCAT[d.q][1]].d}）</span>${(d.at||[]).map(a=>`<br><span class="qt" style="color:${atAt(d,t)===a?'#ff8f84':'var(--ink-2)'}">大損害（${a[2]}）：${fmt(a[0])}から${a[1]>TMAX?'終戦・消滅まで一段薄く表示':'一段薄く表示（'+fmt(a[1])+'に再建）'}</span>`).join('')}</dd>`:''}${d.t==='arm'?'<dt>兵科</dt><dd>'+ARMK[d.k]+'</dd>':''}${d.t==='hq'?'<dt>種別</dt><dd>'+HQK[d.k]+'</dd>':''}
+   <dt>原名</dt><dd>${d.c}</dd>
+   <dt>最終上級部隊</dt><dd>${d.a}</dd>
+   <dt>最終所在</dt><dd>${d.fl}</dd>
+   <dt>状態</dt><dd>${status}</dd>${kzs.length?`<dt>包囲・孤立</dt><dd>${kzs.join('、')}</dd>`:''}
+   <dt>${fmt(t)}</dt><dd>${st?`${st.p}（${GROUPS[st.g].short}）${kzAt(d,t)?`<span style="color:#ff8f84">・${kzAt(d,t)[2]}で${kzAt(d,t)[3]==='k'?'包囲下':'孤立'}</span>`:''}`:'<span class="gone">未編成・または消滅</span>'}</dd></dl>
+   <p class="summary">${d.s}</p>
+   <h3>所在の推移</h3><ol class="track">${rows}</ol>
+   ${sheetExtra(d,t)}
+   ${d.w?`<a class="ext" href="https://www.lexikon-der-wehrmacht.de${d.w}" target="_blank" rel="noopener">Lexikon der Wehrmachtの該当ページ（隷属表の出典）を開く</a>`:''}`;
+  sBody.querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>{const v=+b.dataset.t;S.t=Number.isInteger(v)?v+0.5:v+0.02;slider.value=Math.floor(S.t);stop();render()});
+  sBody.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>select(+b.dataset.i));sBody.querySelectorAll('button[data-ev]').forEach(b=>b.onclick=()=>showEvent(EVS[+b.dataset.ev]));
+  const det=sBody.querySelector('details.staff');if(det)det.ontoggle=()=>{S.openStaff=det.open};}
+
+// ================= LIST =================
+const listEl=document.getElementById('divList'),q=document.getElementById('q'),onlyNow=document.getElementById('onlyNow'),sortSel=document.getElementById('sort'),countEl=document.getElementById('count');
+let listSig='';
+const KSH={作戦:'作',会戦:'会',戦闘:'戦',攻勢:'攻',進駐:'進',上陸:'上',包囲戦:'囲',降伏:'降',事件:'件'};
+let listMode='units';
+document.querySelectorAll('#listView .seg button').forEach(b=>b.onclick=()=>{listMode=b.dataset.m;document.querySelectorAll('#listView .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  q.placeholder=listMode==='ops'?'作戦名・地名・部隊名で検索（例：バルバロッサ、第6軍、Kursk）':listMode==='regs'?'部隊名・上級部隊で検索（例：鉄道、兵站病院、第6方面軍）':'師団名・原名・地名で検索（例：装甲、Stalingrad、SS）';
+  document.querySelectorAll('#listView .listbar .row label').forEach(l=>l.style.display=listMode==='regs'?'none':'');
+  onlyNow.parentElement.lastChild.textContent=listMode==='ops'?' 表示中の年月に進行中の作戦のみ':' 表示中の年月に存在する部隊のみ';
+  const o=sortSel.options;if(listMode==='ops'){o[0].text='年代順';o[1].text='参加部隊の多い順';o[2].text='地域順'}else{o[0].text='番号順';o[1].text='編成順';o[2].text='現在地域順'}
+  renderList(true)});
+// 地図に出さない連隊・支援部隊（所在地の記録がなく、上級部隊の移り変わりだけが分かるもの）
+const REGS=DATA.regs||[];const RKIND=['戦車','独立野砲兵','独立山砲兵','野戦重砲兵','鉄道','停車場司令部','船舶','船舶工兵','海上挺進','兵站病院','野戦予備病院'];
+const HQNAMES=Object.keys(HQBY).sort((a,b)=>b.length-a.length);const HQRE=new RegExp('('+HQNAMES.map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','g');
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function linkArmies(t){return esc(t).replace(HQRE,m=>`<button class="alink" data-i="${HQBY[m].i}">${m}</button>`)}
+function renderRegs(){const qq=q.value.trim();let arr=REGS;if(qq)arr=arr.filter(r=>qq.split(/\s+/).every(w=>r.join(' ').includes(w)));
+  countEl.textContent=arr.length+' 件';
+  let h=`<li class="regnote">所在地の記録がないため地図には出していない部隊です。アジア歴史資料センター所蔵の「単一部隊概見表 昭和19年8月以降」の手書きの表から、上級部隊の移り変わりと復員を読み取りました。判読に自信の持てない行は入れていません。番号が続き移り変わりが同じ部隊は1行にまとめています。上級部隊の名前を押すと、その軍・方面軍の詳細が開きます。</li>`;
+  const kinds=[...RKIND,...new Set(arr.map(r=>r[0]).filter(k=>!RKIND.includes(k)))];
+  for(const k of kinds){const rs=arr.filter(r=>r[0]===k);if(!rs.length)continue;h+=`<li class="regh">${k}<span>${rs.length}</span></li>`;
+    h+=rs.map(r=>`<li class="regrow"><div class="nm">${esc(r[1])}</div><div class="sub">${linkArmies(r[2])}</div>${r[3]?`<div class="sub rn">${esc(r[3])}</div>`:''}</li>`).join('')}
+  listEl.innerHTML=h+(arr.length?'':'<li style="padding:20px 14px;color:var(--ink-2)">条件に合う部隊がありません。</li>')}
+function renderOps(){const t=Math.floor(S.t);const qq=q.value.trim();let arr=EVS.map((e,i)=>({e,i}));
+  if(qq)arr=arr.filter(({e})=>{const hay=e.n+e.x+(e.o||'')+(e.c||'')+(e.r||'')+e.p+(PL[e.p][3]||'')+PL[e.p][2]+e.k+e.d.map(id=>byId[id].n).join('');return qq.split(/\s+/).every(w=>hay.includes(w))});
+  if(onlyNow.checked)arr=arr.filter(({e})=>evOn(e));
+  const so=sortSel.value;
+  if(so==='num')arr.sort((a,b)=>a.e.fs-b.e.fs||a.e.fe-b.e.fe);else if(so==='form')arr.sort((a,b)=>b.e.d.length-a.e.d.length||a.e.s-b.e.s);else arr.sort((a,b)=>placeG(a.e.p)-placeG(b.e.p)||a.e.s-b.e.s);
+  countEl.textContent=arr.length+' 件';
+  listEl.innerHTML=arr.map(({e,i})=>{const live=evOn(e);const nd=e.d.filter(id=>byId[id].t!=='hq').length,nh=e.d.length-nd;
+    return `<li><button data-ev="${i}"><span class="evk">${KSH[e.k]||'作'}</span><span><span class="nm">${e.n}</span><br><span class="sub">${evDate(e)}・${e.p}・${e.k}${nd?`・参加 ${nd}部隊`:''}${nh?`（軍${nh}）`:''}</span></span><span class="where"><span class="dot" style="background:#c9a45c"></span>${PL[e.p][2].replace(/（.*）/,'')}${live?'<br><span class="live">進行中</span>':''}</span></button></li>`}).join('')||'<li style="padding:20px 14px;color:var(--ink-2)">条件に合う作戦がありません。</li>'}
+function renderList(force){
+  if(S.view!=='list')return;const t=Math.floor(S.t);const sig=[listMode,t,q.value,onlyNow.checked,sortSel.value,[...S.types].join()].join('|');if(!force&&sig===listSig)return;listSig=sig;
+  if(listMode==='ops'){renderOps();return}
+  if(listMode==='regs'){renderRegs();return}
+  const qq=q.value.trim();let arr=divs.filter(d=>visibleType(d));
+  if(qq){arr=arr.filter(d=>{const hay=d.n+d.c+d.b+d.fl+d.a+d.s+d.cm.map(r=>r[0]).join('')+(d.st||[]).map(r=>r[1]).join('')+d.ob.map(o=>o[1]).join('')+d.tr.map(s=>s[1]+PL[s[1]][2]+(PL[s[1]][3]||'')).join('')+tlabel(d)+(d.an||'');return qq.split(/\s+/).every(w=>hay.includes(w))})}
+  if(onlyNow.checked)arr=arr.filter(d=>stateAt(d,t));
+  const so=sortSel.value;
+  if(so==='form')arr.sort((a,b)=>a.f.localeCompare(b.f)||a.i-b.i);
+  else if(so==='region')arr.sort((a,b)=>{const sa=stateAt(a,t),sb=stateAt(b,t);return (sa?sa.g:99)-(sb?sb.g:99)||(sa&&sb?sa.p.localeCompare(sb.p,'ja'):0)||a.i-b.i});
+  countEl.textContent=arr.length+' 件';
+  listEl.innerHTML=arr.map(d=>{const st=stateAt(d,t);const c=sealOf(d);
+    return `<li><button data-i="${d.i}"><span class="seal${c.length>1?' s2':''}${!c||c==='―'?' none':''}">${c||'―'}</span><span><span class="nm">${d.n}</span><br><span class="sub">${/^\d{4}-\d{2}$/.test(d.f)?d.f.replace('-','年').replace(/年0?/,'年')+'月':d.f}編成・${d.b} → ${d.fl}${(()=>{const c=d.cm.find(r=>r[2]<=t&&t<r[3]);const sp=stateAt(d,t)?supAt(d,t):null;return (sp?`<br>${sp}`:'')+(c?`・${d.t==='hq'?'司令官':d.t==='brig'?'旅団長':d.t==='arm'?'長':'師団長'} ${c[0]}`:'')})()}</span></span><span class="where">${st?`<span class="dot" style="background:${GCOL[st.g]}"></span>${st.p}`:'<span class="gone">'+(t<startT(d)?'未編成':'消滅')+'</span>'}</span></button></li>`}).join('')||'<li style="padding:20px 14px;color:var(--ink-2)">条件に合う部隊がありません。検索語か種別の絞り込みを変えてください。</li>';
+}
+listEl.addEventListener('click',e=>{const v=e.target.closest('button[data-ev]');if(v){showEvent(EVS[+v.dataset.ev]);return}const b=e.target.closest('button[data-i]');if(b)select(+b.dataset.i)});
+[q,onlyNow,sortSel].forEach(el=>el.addEventListener('input',()=>renderList(true)));
+
+// ================= ORG =================
+const orgTree=document.getElementById('orgTree');const orgOpen=new Set([ROOTHQ,'中央同盟国','連合国']);let orgSig='';
+function renderOrg(force){if(S.view!=='org')return;const t=Math.floor(S.t);const sig=t+'|'+[...S.types].join()+'|'+S.army+'|'+[...orgOpen].join();if(!force&&sig===orgSig)return;orgSig=sig;
+  const nodes={};const node=n=>nodes[n]||(nodes[n]={n,kids:new Set(),divs:[],cnt:0});
+  const saveArmy=S.army;S.army=null;let total=0;
+  for(const d of divs){if(!visibleType(d)||!stateAt(d,t))continue;const ch=chainAt(d,t);
+    if(d.t==='hq'||(d.t==='ally'&&d.an)){ch.unshift(d.an);for(let i=0;i+1<ch.length;i++)node(ch[i+1]).kids.add(ch[i]);node(d.an).hq=d;if(d.t==='ally'){total++;for(const a of ch)node(a).cnt++}continue}
+    total++;node(ch[0]).divs.push(d);for(let i=0;i+1<ch.length;i++)node(ch[i+1]).kids.add(ch[i]);for(const a of ch)node(a).cnt++}
+  S.army=saveArmy;
+  document.getElementById('orgHead').textContent=fmt(t)+'の編制（概略）';document.getElementById('orgCount').textContent=total+' 個';
+  const rd=n=>{const N=nodes[n];if(!N)return'';const op=orgOpen.has(n);const kids=[...N.kids].filter(k=>nodes[k].cnt>0).sort((a,b)=>nodes[b].cnt-nodes[a].cnt);
+    const hq=N.hq;const hs=hq&&stateAt(hq,t);
+    let h=`<div class="onode"><button class="ohead" data-n="${n}"><span class="tw">${op?'▼':'▶'}</span>${n}${hs?`<span class="hqw"><span class="dot" style="background:${GCOL[hs.g]}"></span>${hs.p}${(()=>{const c=hq.cm.find(r=>r[2]<=t&&t<r[3]);return c?`・${c[0]}`:''})()}</span>`:''}<span class="cnt">${N.cnt}個</span>${hq?`<span class="flt" data-hq="${hq.i}">詳細</span>`:''}${n===ROOTHQ?`<span class="hqw">${(()=>{const c=IHQ.find(r=>r[1]==='参謀総長'&&r[4]<=t&&t<r[5]),m=IHQ.find(r=>r[1]==='陸軍大臣'&&r[4]<=t&&t<r[5]);return [c&&'総長 '+c[2],m&&'陸相 '+m[2]].filter(Boolean).join('・')})()}</span>`:''}${n!==ROOTHQ?`<span class="flt" data-f="${n}">地図で見る</span>`:''}</button>`;
+    const ot=hq&&hq.ot&&hq.ot.find(o=>o[0]<=t&&t<o[1]);
+    if(op){h+='<div class="on1">'+(ot?`<div class="oot">${ot[2]}</div>`:'')+kids.map(rd).join('')+N.divs.sort((a,b)=>a.i-b.i).map(d=>{const st=stateAt(d,t);const c=sealOf(d);return `<button class="odiv" data-i="${d.i}"><span class="seal${c.length>1?' s2':''}${!c||c==='―'?' none':''}">${c||'―'}</span>${d.n}<span class="w"><span class="dot" style="background:${GCOL[st.g]}"></span>${st.p}</span></button>`}).join('')+'</div>'}
+    return h+'</div>'};
+  orgTree.innerHTML=rd(ROOTHQ)||'<p style="padding:14px;color:var(--ink-2)">この年月に表示できる師団がありません。</p>'}
+orgTree.addEventListener('click',e=>{if(e.target.closest('[data-ihq]')){e.stopPropagation();showIHQ();return}const hq=e.target.closest('[data-hq]');if(hq){e.stopPropagation();select(+hq.dataset.hq,true);return}const f=e.target.closest('[data-f]');if(f){e.stopPropagation();setArmy(f.dataset.f);document.querySelector('nav button[data-v=map]').click();return}
+  const h=e.target.closest('.ohead');if(h){const n=h.dataset.n;orgOpen.has(n)?orgOpen.delete(n):orgOpen.add(n);renderOrg(true);return}
+  const d=e.target.closest('.odiv');if(d)select(+d.dataset.i,true)});
+function setArmy(a){S.army=a;document.getElementById('fltText').textContent=a?a+' の隷下のみ表示':'';document.getElementById('fltPill').classList.toggle('on',!!a);if(C)C.rebuildAll&&C.rebuildAll();render(true)}
+document.getElementById('fltClear').onclick=()=>setArmy(null);
+
+// ================= 3D CUBE =================
+let C=null;
+function initCube(){
+  if(C)return;const host=document.getElementById('cubeHost');
+  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setClearColor(0x1b2530);
+  host.appendChild(renderer.domElement);
+  const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(30,1,0.5,3000);
+  const LON0=18,LAT0=51;const SC=1.45;const HT=92;
+  const X=lon=>(lon-LON0)*KX*SC, Z=lat=>-(lat-LAT0)*SC, Y=t=>t/TMAX*HT;
+  // land outline at floor
+  const inB=p=>p[0]>=-12*KX&&p[0]<=50*KX&&p[1]>=-72&&p[1]<=-29;
+  function landLines(y,op){const pos=[];for(const r of land){for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];if(!inB(a)||!inB(b))continue;pos.push((a[0]-LON0*KX)*SC,y,(a[1]+LAT0)*SC, (b[0]-LON0*KX)*SC,y,(b[1]+LAT0)*SC)}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));return new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x6b7a86,transparent:true,opacity:op}))}
+  scene.add(landLines(0,0.9));function borderLines(y,op){const pos=[];if(window.BORDERS)for(const r of window.BORDERS.split('|')){const q=r.split(' ').map(p=>{const [a,b]=p.split(',');return [+a*KX,-(+b)]});for(let i=0;i+1<q.length;i++){const a=q[i],b=q[i+1];if(!inB(a)||!inB(b))continue;pos.push((a[0]-LON0*KX)*SC,y,(a[1]+LAT0)*SC,(b[0]-LON0*KX)*SC,y,(b[1]+LAT0)*SC)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));return new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xd8c49a,transparent:true,opacity:op}))}scene.add(borderLines(0.02,0.55));
+  const xs=[X(-12),X(50)],zs=[Z(29),Z(72)];
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(xs[1]-xs[0],zs[1]-zs[0]).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x222e3a}));floor.position.set((xs[0]+xs[1])/2,-0.1,(zs[0]+zs[1])/2);scene.add(floor);
+  // year frames + labels
+  const fr=[];for(let y=T0Y+1;y<=1918;y++){const t=(y-T0Y)*12+1-T0M;const h=Y(t);fr.push(xs[0],h,zs[1],xs[1],h,zs[1], xs[0],h,zs[0],xs[0],h,zs[1]);}
+  fr.push(xs[0],0,zs[1],xs[0],HT,zs[1], xs[1],0,zs[1],xs[1],HT,zs[1], xs[0],0,zs[0],xs[0],HT,zs[0]);
+  const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(fr,3));scene.add(new THREE.LineSegments(fg,new THREE.LineBasicMaterial({color:0x3a4854})));
+  function label(text,size,color){const c=document.createElement('canvas');const f=48;const ctx2=c.getContext('2d');ctx2.font=`600 ${f}px ${getComputedStyle(document.body).getPropertyValue('--sans')}`;const w=Math.ceil(ctx2.measureText(text).width)+8;c.width=w;c.height=f+12;
+    const x=c.getContext('2d');x.font=`600 ${f}px ${getComputedStyle(document.body).getPropertyValue('--sans')}`;x.fillStyle=color;x.textBaseline='middle';x.fillText(text,4,c.height/2);
+    const tex=new THREE.CanvasTexture(c);tex.minFilter=THREE.LinearFilter;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sp.scale.set(size*w/c.height,size,1);return sp}
+  for(let y=T0Y+1;y<=1918;y++){const t=(y-T0Y)*12+1-T0M;const s=label(String(y),2.6,'#8f9aa3');s.position.set(xs[0]-4,Y(t),zs[1]);scene.add(s)}
+  [['フランス',46.8,2.4],['ドイツ帝国',51.6,10.4],['墺洪',47.5,18.2],['ロシア帝国',55.5,35],['イタリア',42.8,12.6],['オスマン帝国',38.8,33],['バルカン',43.0,21.5]].forEach(([n,la,lo])=>{const s=label(n,2.4,'#7d8993');s.position.set(X(lo),0.6,Z(la));scene.add(s)});
+  // fronts: stack of all states (faint) + current on time plane
+  const stackPos=[];FR.fronts.forEach((f,fi)=>{const nx=FR.fronts[fi+1];const h=Y(f.t);for(const l of f.l){for(let i=0;i+3<l.length;i+=2){stackPos.push(X(l[i]),h,Z(l[i+1]),X(l[i+2]),h,Z(l[i+3]))}}});
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(stackPos,3));
+  const stack=new THREE.LineSegments(sg,new THREE.LineBasicMaterial({color:0xe0b866,transparent:true,opacity:.16,depthWrite:false}));scene.add(stack);
+  let curFront=null,curFrontT=-1;
+  function updateFront(t){const f=frontState(t);if(curFront&&curFrontT===f.t){curFront.position.y=Y(t)+.05;return}if(curFront){scene.remove(curFront);curFront.geometry.dispose()}
+    const pos=[];for(const l of f.l){for(let i=0;i+3<l.length;i+=2)pos.push(X(l[i]),0,Z(l[i+1]),X(l[i+2]),0,Z(l[i+3]))}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));curFront=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xf0c878}));curFront.position.y=Y(t)+.05;curFront.visible=S.sphere;scene.add(curFront);curFrontT=f.t}
+  // tracks
+  const LC=new THREE.Color('#ff6b5e');const KC=new THREE.Color('#ff1f1f');
+  // rails: faint on the floor, brighter on the moving time plane
+  const railFloor=(()=>{const pos=[];for(const r of RAIL)if(r.k==='rail')for(let i=0;i+1<r.p.length;i++){const a=r.p[i],b=r.p[i+1];pos.push(X(a[1]),.04,Z(a[0]),X(b[1]),.04,Z(b[0]))}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));return new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xebe6da,transparent:true,opacity:.3}))})();scene.add(railFloor);
+  const railPlane=new THREE.Group();scene.add(railPlane);const railMatOn=new THREE.LineBasicMaterial({color:0xebe6da,transparent:true,opacity:.7}),railMatOff=new THREE.LineBasicMaterial({color:0xebe6da,transparent:true,opacity:.16});let railT=-1;
+  function updateRailPlane(t){t=Math.floor(t);if(t===railT)return;railT=t;railPlane.children.slice().forEach(m=>{railPlane.remove(m);m.geometry.dispose()});const ctl=railCtl(t);const on=[],off=[];
+    RAIL.forEach((r,ri)=>{if(r.k!=='rail'||!(r.s<=t&&t<r.e))return;RPIECE[ri].forEach((q,k)=>{(ctl[ri][k]?on:off).push(X(q[1]),.08,Z(q[0]),X(q[3]),.08,Z(q[2]))})});
+    for(const [arr,mat] of [[on,railMatOn],[off,railMatOff]]){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));railPlane.add(new THREE.LineSegments(g,mat))}}
+  function buildTracks(){
+    const P0={pos:[],col:[]},P1={pos:[],col:[]},P2={pos:[],col:[]},P3={pos:[],col:[]};const col3=GCOL.map(h=>new THREE.Color(h));const BG=new THREE.Color('#1b2530');const dimC={};const colL=GCOL.map(h=>new THREE.Color(h).lerp(new THREE.Color('#fffaf0'),.45));
+    const tyOK=d=>{for(const ty of TYPES)if(ty.types.includes(d.t))return S.types.has(ty.k);return true};
+    const ever=d=>!S.army||d.ob.some((o,k)=>{for(let t=o[0];t<(d.ob[k+1]?d.ob[k+1][0]:TMAX+1);t+=3)if(chainAt(d,t).includes(S.army))return true;return false});
+    divs.forEach(d=>{const B=d.t==='sec'?P1:d.t==='hq'?P2:P0;const pos=B.pos,col=B.col;if(!tyOK(d)||!(d.an&&d.an===S.army||ever(d)))return;const CCf=d.t==='hq'?()=>colL:tt=>{const w=qW(d,tt);return w<1?(dimC[w]||(dimC[w]=col3.map(c=>c.clone().lerp(BG,(1-w)*.8)))):col3};
+      const end=d.e!=null?d.e:TMAX;const pts=[];
+      d.tr.forEach((s,k)=>{const g=d.nt||0;const p=PL[s[1]];const t0=s[0];const t1=k+1<d.tr.length?d.tr[k+1][0]-1:end;
+        const te=Math.max(t0,Math.min(t1,end));const cut=[t0];for(const z of (d.kz||[])){for(const b of [z[0],z[1]])if(b>t0&&b<te)cut.push(b)}cut.push(te);cut.sort((x,y)=>x-y);
+        for(let j=0;j+1<cut.length;j++){const kf=kzAt(d,cut[j])&&cut[j]<cut[j+1]?1:0;pts.push([X(p[1]),Y(cut[j]),Z(p[0]),g,cut[j],kf]);pts.push([X(p[1]),Y(cut[j+1]),Z(p[0]),g,cut[j+1],kf])}});
+      for(let k=0;k+1<pts.length;k++){const a=pts[k],b=pts[k+1];const L=false;const Q=L?P3:B;Q.pos.push(a[0],a[1],a[2],b[0],b[1],b[2]);const kk=a[5]&&b[5]&&a[0]===b[0]&&a[2]===b[2];const ca=kk?KC:L?LC:CCf(a[4])[a[3]],cb=kk?KC:L?LC:CCf(a[4])[b[3]];Q.col.push(ca.r,ca.g,ca.b,cb.r,cb.g,cb.b)}});
+    const grp=new THREE.Group();
+    const g4=new THREE.BufferGeometry();g4.setAttribute('position',new THREE.Float32BufferAttribute(P3.pos,3));g4.setAttribute('color',new THREE.Float32BufferAttribute(P3.col,3));
+    const ll=new THREE.LineSegments(g4,new THREE.LineDashedMaterial({vertexColors:true,transparent:true,opacity:.95,dashSize:1.1,gapSize:.7}));ll.computeLineDistances();grp.add(ll);
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P0.pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(P0.col,3));
+    const main=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.8}));grp.add(main);
+    const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(P1.pos,3));g2.setAttribute('color',new THREE.Float32BufferAttribute(P1.col,3));
+    const dl=new THREE.LineSegments(g2,new THREE.LineDashedMaterial({vertexColors:true,transparent:true,opacity:.9,dashSize:.8,gapSize:.6}));dl.computeLineDistances();grp.add(dl);
+    const g3=new THREE.BufferGeometry();g3.setAttribute('position',new THREE.Float32BufferAttribute(P2.pos,3));g3.setAttribute('color',new THREE.Float32BufferAttribute(P2.col,3));
+    const hl=new THREE.LineSegments(g3,new THREE.LineDashedMaterial({vertexColors:true,transparent:true,opacity:.75,dashSize:2.4,gapSize:.5}));hl.computeLineDistances();grp.add(hl);
+    grp.material={set opacity(v){main.material.opacity=v;dl.material.opacity=Math.min(1,v+.1);hl.material.opacity=Math.min(1,v*.95);ll.material.opacity=Math.max(.45,v+.15)}};grp.geometry={dispose(){g.dispose();g2.dispose();g3.dispose();g4.dispose()}};
+    return grp}
+  let tracks=buildTracks();scene.add(tracks);
+  const evGrp=new THREE.Group();scene.add(evGrp);
+  {const ep=[];for(const ev of EVS){const p=PL[ev.p];const x=X(p[1]),z=Z(p[0]);ep.push(x,Y(ev.fs),z,x,Y(Math.max(ev.fe,ev.fs+0.15)),z)}
+   const eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.Float32BufferAttribute(ep,3));evGrp.add(new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:0xe9d3a1,transparent:true,opacity:.55})));
+   for(const ev of EVS){if(!ev.lab)continue;const p=PL[ev.p];const sp=label(ev.n.replace(/（.*?）/,''),1.5,'#e9d3a1');sp.position.set(X(p[1])+0.6+sp.scale.x/2,Y((ev.fs+ev.fe)/2),Z(p[0]));sp.material.opacity=.85;evGrp.add(sp)}}
+  // time plane
+  const pg=new THREE.PlaneGeometry(xs[1]-xs[0],zs[1]-zs[0]);pg.rotateX(-Math.PI/2);
+  const plane=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:0xc9a45c,transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false}));plane.position.set((xs[0]+xs[1])/2,0,(zs[0]+zs[1])/2);scene.add(plane);
+  const pedge=new THREE.LineSegments(new THREE.EdgesGeometry(pg),new THREE.LineBasicMaterial({color:0xc9a45c,transparent:true,opacity:.6}));plane.add(pedge);
+  const planeLand=landLines(0,0.25);planeLand.material.color.set(0xc9a45c);planeLand.add(borderLines(0.01,0.3));scene.add(planeLand);
+  // points at current time
+  const MAXP=divs.length;const ppos=new Float32Array(MAXP*3),pcol=new Float32Array(MAXP*3);
+  const pgeo=new THREE.BufferGeometry();pgeo.setAttribute('position',new THREE.BufferAttribute(ppos,3));pgeo.setAttribute('color',new THREE.BufferAttribute(pcol,3));
+  const dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.beginPath();x.arc(32,32,26,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=8;x.strokeStyle='#1b2530';x.stroke();const t=new THREE.CanvasTexture(c);return t})();
+  const points=new THREE.Points(pgeo,new THREE.PointsMaterial({size:1.6,vertexColors:true,map:dotTex,transparent:true,alphaTest:.3,sizeAttenuation:true}));scene.add(points);
+  const wpos=new Float32Array(MAXP*3),wcol=new Float32Array(MAXP*3);const wgeo=new THREE.BufferGeometry();wgeo.setAttribute('position',new THREE.BufferAttribute(wpos,3));wgeo.setAttribute('color',new THREE.BufferAttribute(wcol,3));
+  const pointsW=new THREE.Points(wgeo,new THREE.PointsMaterial({size:1.05,vertexColors:true,map:dotTex,transparent:true,alphaTest:.3,sizeAttenuation:true}));scene.add(pointsW);let wIdx=[];const BGc=new THREE.Color('#1b2530');
+  let pointIdx=[];
+  const hpos=new Float32Array(MAXP*3),hcol=new Float32Array(MAXP*3);const hgeo=new THREE.BufferGeometry();hgeo.setAttribute('position',new THREE.BufferAttribute(hpos,3));hgeo.setAttribute('color',new THREE.BufferAttribute(hcol,3));
+  const flagTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.beginPath();x.moveTo(32,6);x.lineTo(58,32);x.lineTo(32,58);x.lineTo(6,32);x.closePath();x.fillStyle='#fff';x.fill();x.lineWidth=7;x.strokeStyle='#1b2530';x.stroke();x.beginPath();x.arc(32,32,7,0,7);x.fillStyle='#1b2530';x.fill();return new THREE.CanvasTexture(c)})();
+  const hpoints=new THREE.Points(hgeo,new THREE.PointsMaterial({size:2.3,vertexColors:true,map:flagTex,transparent:true,alphaTest:.3,sizeAttenuation:true}));scene.add(hpoints);let hIdx=[];
+  // selection
+  let selLine=null,selDot=null;
+  function updateSel(){if(selLine){scene.remove(selLine);selLine.geometry.dispose();selLine=null}
+    tracks.material.opacity=S.sel!=null?.22:.8;
+    if(S.sel==null)return;const d=divs[S.sel];const end=d.e!=null?d.e:TMAX;const pts=[];
+    d.tr.forEach((s,k)=>{const p=PL[s[1]];const t1=k+1<d.tr.length?d.tr[k+1][0]-1:end;pts.push(new THREE.Vector3(X(p[1]),Y(s[0]),Z(p[0])));pts.push(new THREE.Vector3(X(p[1]),Y(Math.max(s[0],t1)),Z(p[0])))});
+    const path=new THREE.CurvePath();for(let k=0;k+1<pts.length;k++)if(pts[k].distanceTo(pts[k+1])>0.01)path.add(new THREE.LineCurve3(pts[k],pts[k+1]));
+    if(!path.curves.length)path.add(new THREE.LineCurve3(pts[0],pts[0].clone().add(new THREE.Vector3(0,.5,0))));
+    selLine=new THREE.Mesh(new THREE.TubeGeometry(path,Math.max(8,path.curves.length*6),.32,6,false),new THREE.MeshBasicMaterial({color:0xfffaf0}));scene.add(selLine)}
+  // camera control (custom orbit)
+  const O={theta:-0.42,phi:1.22,r:300,tx:X(20),ty:HT*0.45,tz:Z(50)};
+  function placeCam(){const sp=Math.sin(O.phi);cam.position.set(O.tx+O.r*sp*Math.sin(O.theta),O.ty+O.r*Math.cos(O.phi),O.tz+O.r*sp*Math.cos(O.theta));cam.lookAt(O.tx,O.ty,O.tz)}
+  const el=renderer.domElement;const cp=new Map();let g0=null,mv=false;
+  const snap=()=>{const v=[...cp.values()];if(v.length===2){const[a,b]=v;return{d:Math.hypot(a[0]-b[0],a[1]-b[1]),cx:(a[0]+b[0])/2,cy:(a[1]+b[1])/2,r:O.r}}return null};
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);cp.set(e.pointerId,[e.clientX,e.clientY]);g0=snap();mv=false});
+  el.addEventListener('pointermove',e=>{if(!cp.has(e.pointerId))return;const pv=cp.get(e.pointerId);cp.set(e.pointerId,[e.clientX,e.clientY]);
+    if(cp.size===1){const dx=e.clientX-pv[0],dy=e.clientY-pv[1];if(Math.abs(dx)+Math.abs(dy)>1)mv=true;
+      if(e.shiftKey||e.button===2||e.buttons===2){pan(dx,dy)}else{O.theta-=dx*0.006;O.phi=Math.max(0.15,Math.min(Math.PI-0.15,O.phi-dy*0.006))}}
+    else if(cp.size===2&&g0){mv=true;const s=snap();O.r=Math.max(6,Math.min(700,g0.r*g0.d/s.d));pan(s.cx-g0.cx,s.cy-g0.cy);g0.cx=s.cx;g0.cy=s.cy}
+    placeCam();draw()});
+  function pan(dx,dy){const k=O.r*0.0016;const right=new THREE.Vector3().setFromMatrixColumn(cam.matrix,0),up=new THREE.Vector3().setFromMatrixColumn(cam.matrix,1);O.tx-=right.x*dx*k-up.x*dy*k;O.ty-=right.y*dx*k-up.y*dy*k;O.tz-=right.z*dx*k-up.z*dy*k}
+  const up=e=>{const was=cp.has(e.pointerId);cp.delete(e.pointerId);g0=snap();if(was&&!mv&&cp.size===0&&e.type==='pointerup')pick(e)};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('wheel',e=>{e.preventDefault();O.r=Math.max(6,Math.min(700,O.r*Math.exp(e.deltaY*0.0012)));placeCam();draw()},{passive:false});
+  const ray=new THREE.Raycaster();ray.params.Points.threshold=1.2;
+  function pick(e){const r=el.getBoundingClientRect();const m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(m,cam);
+    const hh=ray.intersectObject(hpoints);if(hh.length){const di=hIdx[hh[0].index];if(di!=null){select(di,true);return}}
+    const hits=ray.intersectObject(points);if(hits.length){const di=pointIdx[hits[0].index];if(di!=null){select(di,true);return}}
+    const hw=ray.intersectObject(pointsW);if(hw.length){const di=wIdx[hw[0].index];if(di!=null)select(di,true)}}
+  function size(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(!O.fitted){O.r=w<600?390:300;O.fitted=1}placeCam()}
+  function update(){const t=S.t;const h=Y(t);plane.position.y=h;planeLand.position.y=h;railPlane.position.y=h;updateRailPlane(t);updateFront(t);let n=0,m=0,nw=0;pointIdx=[];hIdx=[];wIdx=[];
+    for(const d of divs){if(!visibleType(d))continue;const st=stateAt(d,t);if(!st)continue;
+      if(d.t==='hq'){hpos[m*3]=X(st.lon);hpos[m*3+1]=h+.2;hpos[m*3+2]=Z(st.lat);const c=new THREE.Color(GCOL[st.g]).lerp(new THREE.Color('#fffaf0'),.25);hcol[m*3]=c.r;hcol[m*3+1]=c.g;hcol[m*3+2]=c.b;hIdx[m]=d.i;m++;continue}
+      const w=qW(d);if(w<.6){wpos[nw*3]=X(st.lon);wpos[nw*3+1]=h+.15;wpos[nw*3+2]=Z(st.lat);const c=new THREE.Color(GCOL[st.g]).lerp(BGc,(1-w)*.55);wcol[nw*3]=c.r;wcol[nw*3+1]=c.g;wcol[nw*3+2]=c.b;wIdx[nw]=d.i;nw++;continue}
+      ppos[n*3]=X(st.lon);ppos[n*3+1]=h+.15;ppos[n*3+2]=Z(st.lat);const c=new THREE.Color(GCOL[st.g]);if(w<1)c.lerp(BGc,(1-w)*.45);pcol[n*3]=c.r;pcol[n*3+1]=c.g;pcol[n*3+2]=c.b;pointIdx[n]=d.i;n++}
+    wgeo.setDrawRange(0,nw);wgeo.attributes.position.needsUpdate=true;wgeo.attributes.color.needsUpdate=true;
+    pgeo.setDrawRange(0,n);pgeo.attributes.position.needsUpdate=true;pgeo.attributes.color.needsUpdate=true;
+    hgeo.setDrawRange(0,m);hgeo.attributes.position.needsUpdate=true;hgeo.attributes.color.needsUpdate=true;}
+  function draw(){renderer.render(scene,cam)}
+  C={rebuildAll(){scene.remove(tracks);tracks.geometry.dispose();tracks=buildTracks();scene.add(tracks);updateSel();update();draw()},sphere(v){stack.visible=v;if(curFront)curFront.visible=v;draw()},rail(v){railFloor.visible=v;railPlane.visible=v;draw()},layers(){stack.visible=S.sphere;if(curFront)curFront.visible=S.sphere;railFloor.visible=railPlane.visible=S.rail;evGrp.visible=S.ev;this.rebuildAll()},size,update,draw,updateSel,rebuild(){this.rebuildAll()}};
+  railFloor.visible=railPlane.visible=S.rail;evGrp.visible=S.ev;stack.visible=S.sphere;size();update();updateSel();draw();
+}
+
+// ================= render =================
+let lastSel=undefined,lastTypes='';
+function render(typesChanged){
+  updateStamp();updateChipCounts();
+  const pill=document.getElementById('selPill');pill.classList.toggle('on',S.sel!=null&&!sheet.classList.contains('open')&&S.view!=='list');if(S.sel!=null)document.getElementById('pillOpen').textContent=divs[S.sel].n.replace(/（.*?）/,'');
+  if(S.view==='map')drawMap();
+  if(S.view==='cube'&&C){const ty=[...S.types].join();if(ty!==lastTypes){lastTypes=ty;C.rebuild()}else if(lastSel!==S.sel)C.updateSel();lastSel=S.sel;C.update();C.draw()}
+  if(S.view==='list')renderList(typesChanged);
+  if(S.view==='org')renderOrg(typesChanged);
+  if(S.ihq&&sheet.classList.contains('open')&&Math.floor(S.t)!==render._it){render._it=Math.floor(S.t);const sc=sBody.scrollTop;showIHQ._noRender=1;showIHQ();sBody.scrollTop=sc}
+  if(S.sel!=null&&sheet.classList.contains('open')&&!S.playing)renderSheet();
+  else if(S.sel!=null&&S.playing&&Math.floor(S.t)!==render._lt){render._lt=Math.floor(S.t);renderSheet()}
+  writeHash();
+}
+// tabs
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===S.view+'View'));
+  const flat=S.view==='list'||S.view==='org';document.getElementById('legend').style.display=flat?'none':'';document.getElementById('stamp').style.display=flat?'none':'';document.getElementById('fltPill').style.visibility=flat?'hidden':'';
+  if(innerWidth<900&&S.view!=='list'&&S.sel!=null){sheet.classList.remove('open');document.body.classList.remove('sheet-open')}
+  if(S.view==='map')resize();if(S.view==='cube'){try{initCube();lastTypes=[...S.types].join();C.size()}catch(err){document.getElementById('cubeHost').innerHTML='<p style="padding:20px">この端末では3D表示を開始できませんでした（WebGLが使えません）。地図と一覧は使えます。</p>'}}
+  render(true)});
+addEventListener('resize',()=>{if(S.view==='map')resize();if(S.view==='cube'&&C){C.size();C.draw()}});
+{const st=lsGet();Object.assign(S,PRESET.std,st&&typeof st==='object'?Object.fromEntries(LKEYS.filter(k=>typeof st[k]==='boolean').map(k=>[k,st[k]])):{});applyLayers()}
+document.getElementById('pillOpen').onclick=()=>select(S.sel,true);
+document.getElementById('pillClear').onclick=()=>{S.sel=null;render()};
+document.getElementById('aboutBtn').onclick=()=>document.getElementById('about').classList.add('open');
+document.getElementById('aboutClose').onclick=()=>document.getElementById('about').classList.remove('open');
+document.getElementById('about').onclick=e=>{if(e.target.id==='about')e.currentTarget.classList.remove('open')};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'){S.t=Math.min(TMAX,Math.floor(S.t)+1)+0.5;slider.value=Math.floor(S.t);render()}else if(e.key==='ArrowLeft'){S.t=Math.max(0,Math.ceil(S.t-0.5)-1)+0.5;slider.value=Math.floor(S.t);render()}else if(e.key===' '){e.preventDefault();S.playing?stop():start()}else if(e.key==='Escape'){sheet.classList.remove('open');document.getElementById('about').classList.remove('open')}});
+// ---- URL（見ている状態を共有する）
+const LCODE={sphere:'s',ev:'e',rail:'r',rname:'n',loss:'l',qual:'q',chart:'c'};
+const PAGES_URL='https://s2202-3099.github.io/wehrmacht-division-map/';
+let hashT=0,lastHash='';
+function stateHash(){const p=new URLSearchParams();const [y,m]=ym(Math.floor(S.t));p.set('t',y+'-'+String(m).padStart(2,'0'));if(S.view!=='map')p.set('v',S.view);
+  const open=sheet.classList.contains('open');
+  if(S.pane==='ev'&&open&&S.evCur)p.set('ev',S.evCur.n);else if(S.ihq&&open)p.set('hq','1');else if(S.sel!=null)p.set('u',divs[S.sel].id);
+  if(S.army)p.set('a',S.army);
+  if(presetOf()!=='std')p.set('l',LKEYS.map(k=>LCODE[k]+(S[k]?1:0)).join(''));
+  return p.toString()}
+function flushHash(){if(S.playing)return;const h=stateHash();if(h===lastHash)return;lastHash=h;try{history.replaceState(null,'','#'+h)}catch(e){}}
+function writeHash(){clearTimeout(hashT);hashT=setTimeout(flushHash,350)}
+function readHash(){const h=location.hash.slice(1);if(!h)return false;const p=new URLSearchParams(h);
+  const tt=p.get('t');if(tt&&/^\d{4}-\d{2}$/.test(tt)){const [y,m]=tt.split('-').map(Number);S.t=Math.max(0,Math.min(TMAX,(y-T0Y)*12+m-T0M))+0.5;slider.value=Math.floor(S.t)}
+  const l=p.get('l');if(l){const o={};for(const k of LKEYS){const mm=l.match(new RegExp(LCODE[k]+'([01])'));if(mm)o[k]=mm[1]==='1'}Object.assign(S,o);applyLayers(true)}
+  const a=p.get('a');if(a&&HQBY[a])setArmy(a);
+  const v=p.get('v');if(v&&['cube','org','list'].includes(v))document.querySelector(`nav button[data-v=${v}]`).click();
+  const u=p.get('u'),ev=p.get('ev');
+  if(ev){const e=EVS.find(x=>x.n===ev);if(e)showEvent(e)}else if(p.get('hq'))showIHQ();else if(u&&byId[u])select(byId[u].i,true);
+  lastHash=h;return true}
+addEventListener('hashchange',()=>{if(location.hash.slice(1)!==lastHash){readHash();render(true)}});
+const toast=document.getElementById('toast');let toastT=0;
+function showToast(m){toast.textContent=m;toast.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('on'),2400)}
+const shareChip=document.createElement('button');shareChip.className='chip act';shareChip.textContent='リンクを共有';
+shareChip.onclick=async()=>{clearTimeout(hashT);lastHash='';flushHash();const h=stateHash();
+  const url=/github\.io$/.test(location.hostname)?location.href.split('#')[0]+'#'+h:PAGES_URL+'#'+h;
+  const d=S.pane==='ev'&&S.evCur?S.evCur.n:S.sel!=null?divs[S.sel].n:'';const title=`第一次世界大戦 師団所在図 ${fmt(Math.floor(S.t))}${d?'・'+d.replace(/（.*?）/,''):''}`;
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);showToast('この画面へのリンクをコピーしました')}catch(e){prompt('このリンクをコピーしてください',url)}};
+cleanChip.after(shareChip);
+// initial: 1916年7月＝ヴェルダン・ソンム・ブルシーロフ攻勢（URLに状態があればそれを開く）
+S.t=30.5;slider.value=30;
+if(matchMedia('(max-width:1400px)').matches||innerHeight<900)document.getElementById('legend').open=false;
+resize();readHash();render(true);
+})();
+</script>
+</body>
+</html>

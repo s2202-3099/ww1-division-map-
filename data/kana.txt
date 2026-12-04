@@ -1,0 +1,713 @@
+# 地名の日本語表記（原綴り|カナ）。綴りは正規化して比べるので、アクセント・ハイフン・大文字小文字の違いは同じに扱う
+# 旧ドイツ領（エルザス＝ロートリンゲン以外）はドイツ語読み、フランス・ベルギーは現地名の読み（フランドルはオランダ語名を基本）、東部は当時の慣用
+# ---------------------------------------------------------------- ドイツ本国（平時の衛戍地など）
+Berlin|ベルリン
+Königsberg|ケーニヒスベルク
+Koenigsberg|ケーニヒスベルク
+Insterburg|インステルブルク
+Stettin|シュテッティン
+Bromberg|ブロムベルク
+Frankfurt (Oder)|フランクフルト（オーダー）
+Brandenburg an der Havel|ブランデンブルク
+Magdeburg|マクデブルク
+Halle|ハレ
+Glogau|グローガウ
+Posen|ポーゼン
+Breslau|ブレスラウ
+Neisse|ナイセ
+Münster|ミュンスター
+Düsseldorf|デュッセルドルフ
+Dusseldorf|デュッセルドルフ
+Köln|ケルン
+Cologne|ケルン
+Trier|トリーア
+Treves|トリーア
+Schwerin|シュヴェリーン
+Flensburg|フレンスブルク
+Hannover|ハノーファー
+Frankfurt am Main|フランクフルト（マイン）
+Frankfort|フランクフルト
+Kassel|カッセル
+Dresden|ドレスデン
+Leipzig|ライプツィヒ
+Darmstadt|ダルムシュタット
+Stuttgart|シュトゥットガルト
+Ulm|ウルム
+Karlsruhe|カールスルーエ
+Freiburg im Breisgau|フライブルク
+Straßburg|シュトラースブルク
+Strassburg|シュトラースブルク
+Saarbrücken|ザールブリュッケン
+Metz|メッツ
+Thorn|トルン
+Danzig|ダンツィヒ
+Allenstein|アレンシュタイン
+Erfurt|エアフルト
+Colmar|コルマール
+Chemnitz|ケムニッツ
+Deutsch Eylau|ドイチュ・アイラウ
+Saarburg|ザールブルク
+München|ミュンヘン
+Munich|ミュンヘン
+Augsburg|アウクスブルク
+Landau in der Pfalz|ランダウ
+Würzburg|ヴュルツブルク
+Nürnberg|ニュルンベルク
+Regensburg|レーゲンスブルク
+Aix-la-Chapelle|アーヘン
+Coblentz|コブレンツ
+Mayence|マインツ
+Bonn|ボン
+Dueren|デューレン
+Cottbus|コトブス
+Graudenz|グラウデンツ
+Marienburg|マリエンブルク
+Tilsit|ティルジット
+Gumbinnen|グンビンネン
+Loetzen|レッツェン
+Lyck|リック
+Eydtkuhnen|アイトクーネン
+Mulhouse|ミュルーズ（ミュールハウゼン）
+Altkirch|アルトキルシュ
+Ferrette|フェレット
+Aspach|アスパック
+Burnhaupt|ビュルノー
+Carspach|カルスパック
+Bartenheim|バルテナイム
+Guebwiller|ゲブヴィレール
+Metzeral|メッツェラル
+Munster|マンステール（アルザス）
+Ste Marie aux Mines|サント＝マリー＝オー＝ミーヌ
+Orbey|オルベ
+Bonhomme|ル・ボノム峠
+Markolsheim|マルコルスアイム
+Neu-Breisach|ヌフ＝ブリザック
+Breisach|ブライザッハ
+Saverne|ザベルン（サヴェルヌ）
+Zabern|ザベルン（サヴェルヌ）
+Pfalzburg|ファルスブール
+Sarrebourg|ザールブルク
+Dieuze|デューズ
+Morhange|モランジュ
+Chateau Salins|シャトー＝サラン
+Delme|デルム
+Remilly|レミイ
+Benestroff|ブネストロフ
+Sarralbe|サラルブ
+St Avold|サン＝タヴォルド
+Thionville|ティオンヴィル
+Hagondange|アゴンダンジュ
+Sarrelouis|ザールルイ
+Avricourt|アヴリクール
+Juvrecourt|ジュヴルクール
+Rechicourt|レシクール
+# ---------------------------------------------------------------- ベルギー
+Brussels|ブリュッセル
+Bruxelles|ブリュッセル
+Antwerp|アントウェルペン
+Anvers|アントウェルペン
+Bruges|ブルッヘ
+Ghent|ヘント
+Gand|ヘント
+Ostend|オーステンデ
+Namur|ナミュール
+Liége|リエージュ
+Liege|リエージュ
+Huy|ユイ
+Louvain|ルーヴェン
+Malines|メヘレン
+Vilvorde|フィルフォールデ
+Alost|アールスト
+Audenarde|アウデナールデ
+Courtrai|コルトレイク
+Roulers|ルーセラーレ
+Thourout|トルハウト
+Thielt|ティールト
+Menin|メーネン
+Ypres|イープル
+Zonnebeke|ゾンネベーケ
+Bixschoote|ビクスホーテ
+Poelcappelle|プールカペレ
+Becelaere|ベセラーレ
+Gheluvelt|ヘルフェルト
+Zillebeke|ジレベーケ
+Hollebeke|ホレベーケ
+Houthulst|ハウトハルスト
+Langemarck|ランゲマルク
+Lombartzyde|ロンバルツァイデ
+Westende|ウェステンデ
+Nieuport|ニーウポールト
+Dixmude|ディクスマイデ
+Staden|スターデン
+Pitthem|ピッテム
+Ledeghem|レデヘム
+Moorslede|モールスレーデ
+Dadizeele|ダディゼーレ
+Gheluwe|ヘルウェ
+Wytschaete|ウィッチャーテ
+Messines|メシーヌ
+Warneton|ワーネトン
+Ploegsteert|プルーフステールト
+Comines|コミーヌ
+Houthem|ハウテム
+Hooge|ホーヘ
+Voormezeele|フォールメゼーレ
+Zandvoorde|ザントフォールデ
+Boesinghe|ブーシンゲ
+Merckem|メルケム
+West-Roosebeke|ウェストローゼベーケ
+Passchendaele|パッシェンデール
+Kemmel|ケンメル
+Dranoutre|ドラノウテル
+Neuve Eglise|ヌーヴ＝エグリーズ
+Cortemarck|コルテマルク
+Eerneghem|エールネヘム
+Ingelmunster|インゲルムンステル
+Harlebeke|ハルレベーケ
+Waereghem|ワーレヘム
+Anseghem|アンセヘム
+Deynze|デインゼ
+Machelen|マッヘレン
+Gulleghem|ヒュレヘム
+Mouscron|ムスクロン
+Tournai|トゥルネー
+Ath|アト
+Mons|モンス
+St Ghislain|サン＝ギスラン
+Frameries|フラムリー
+Audregnies|オドルニー
+Charleroi|シャルルロワ
+Auvelais|オーヴレ
+Mettet|メテ
+Arlon|アルロン
+Virton|ヴィルトン
+Bertrix|ベルトリクス
+Neufchateau|ヌフシャトー
+Martelange|マルトランジュ
+Gédinne|ジェディンヌ
+Couvin|クーヴァン
+Weismes|ヴェム（ヴァイスメス）
+Malmedy|マルメディ
+Beverloo|ベフェルロー
+Brasschaet|ブラスハート
+Wachtebeke|ワハテベーケ
+Hal|ハレ（ベルギー）
+# ---------------------------------------------------------------- 北フランス：フランドル・アルトワ
+Lille|リール
+Roubaix|ルーベ
+Tourcoing|トゥルコワン
+Armentières|アルマンティエール
+Armentieres|アルマンティエール
+Frelinghien|フルランギアン
+Deulemont|ドゥールモン
+Fromelles|フロメル
+Aubers|オーベール
+Laventie|ラヴァンティ
+Neuve Chapelle|ヌーヴ＝シャペル
+Neuvechapelle|ヌーヴ＝シャペル
+Festubert|フェテュベール
+Givenchy|ジヴァンシー
+Cuinchy|キュアンシー
+Auchy|オーシー
+Locon|ロコン
+La Bassée|ラ・バセ
+Bassee|ラ・バセ
+Bassée|ラ・バセ
+Hulluch|ユリュック
+Loos|ロース
+Grenay|グルネ
+Lens|ランス（パ＝ド＝カレー）
+Liévin|リエヴァン
+Lievin|リエヴァン
+Angres|アングル
+Souchez|スーシェ
+Ablain|アブラン＝サン＝ナゼール
+Carency|カランシー
+Aix Noulette|エクス＝ヌーレット
+Calonne|カロンヌ
+Vimy|ヴィミ
+Acheville|アシュヴィル
+Arleux|アルル＝アン＝ゴエル
+Arleux en Gohelle|アルル＝アン＝ゴエル
+Oppy|オピー
+Gavrelle|ガヴレル
+Roeux|ルー
+Fampoux|ファンプー
+Monchy|モンシー＝ル＝プルー
+Monchy le Preux|モンシー＝ル＝プルー
+Monchy-le-Preux|モンシー＝ル＝プルー
+Wailly|ワイイ
+Beaurains|ボーラン
+Blangy|ブランジー
+Roclincourt|ロクランクール
+Neuville-St Vaast|ヌーヴィル＝サン＝ヴァースト
+Neuville St Vaast|ヌーヴィル＝サン＝ヴァースト
+Neuville|ヌーヴィル
+Guemappe|ゲマップ
+Heninel|エニネル
+Croisilles|クロワジーユ
+Fontaine les Croisilles|フォンテーヌ＝レ＝クロワジーユ
+Bullecourt|ビュルクール
+Queant|ケアン
+Pronville|プロンヴィル
+Noreuil|ノルイユ
+Vitry en Artois|ヴィトリー＝アン＝アルトワ
+Vis en Artois|ヴィ＝アン＝アルトワ
+Henin-Lietard|エナン＝リエタール
+Rouvroy|ルヴロワ
+Mericourt|メリクール
+Vendin|ヴァンダン
+Meurchin|ムルシャン
+Douai|ドゥエー
+Orchies|オルシー
+Bouchain|ブーシャン
+Valenciennes|ヴァランシエンヌ
+Bethune|ベテューヌ
+Béthune|ベテューヌ
+Merville|メルヴィル
+Bailleul|バイユール
+Meteren|メテラン
+Merris|メリス
+Vieux Berquin|ヴュー＝ベルカン
+Monchy au Bois|モンシー＝オー＝ボワ
+Adinfer|アダンフェール
+Hebuterne|エビュテルヌ
+Gomiecourt|ゴミクール
+Achiet le Petit|アシエ＝ル＝プティ
+Puisieux|ピュイジュー
+Miraumont|ミローモン
+Beaumont Hamel|ボーモン＝アメル
+Beaumont-Hamel|ボーモン＝アメル
+Grandcourt|グランクール
+Thiepval|ティプヴァル
+Courcelette|クールスレット
+Pozières|ポジエール
+Pozieres|ポジエール
+Contalmaison|コンタルメゾン
+Martinpuich|マルタンピュイシュ
+Bazentin|バザンタン
+Longueval|ロングヴァル
+Guillemont|ギユモン
+Ginchy|ジャンシー
+Lesboeufs|レブッフ
+Morval|モルヴァル
+Gueudecourt|グードクール
+Combles|コンブル
+Sailly Saillisel|サイイ＝サイイゼル
+Sailly-Saillisel|サイイ＝サイイゼル
+Rancourt|ランクール
+Maurepas|モールパ
+Maricourt|マリクール
+Mametz|マメッツ
+Morlancourt|モルランクール
+Bapaume|バポーム
+Rocquigny|ロキニー
+# ---------------------------------------------------------------- ソンム・ピカルディ
+Péronne|ペロンヌ
+Peronne|ペロンヌ
+Clery|クレリー＝シュル＝ソンム
+Cléry|クレリー＝シュル＝ソンム
+Biaches|ビアシュ
+Barleux|バルルー
+Belloy|ベロワ＝アン＝サンテール
+Estrees|エストレ＝ドニエクール
+Soyécourt|ソワイエクール
+Vermandovillers|ヴェルマンドヴィレール
+Chaulnes|ショーヌ
+Lihons|リオン
+Herleville|エルルヴィル
+Proyart|プロワイヤール
+Herbécourt|エルベクール
+Berny en Santerre|ベルニー＝アン＝サンテール
+Marchelepot|マルシュルポ
+Fouquescourt|フーケクール
+Vrely|ヴレリー
+Andechy|アンデシー
+Bouchoir|ブーショワール
+Chilly|シイ
+Ham|アム
+Nesle|ネール
+Bethencourt|ベタンクール
+Berthenicourt|ベルトニクール
+Seraucourt|スロークール
+Roisel|ロワゼル
+Vermand|ヴェルマン
+Hargicourt|アルジクール
+Bellicourt|ベリクール
+Bellenglise|ベラングリーズ
+Nauroy|ノーロワ
+Pontruet|ポンリュエ
+Fayet|ファイエ
+Gauchy|ゴーシー
+Itancourt|イタンクール
+Lempire|ランピール
+Vendhuile|ヴァンデュイユ
+Beaurevoir|ボールヴォワール
+Honnecourt|オヌクール
+Villers Guislain|ヴィレル＝ギスラン
+Villers Plouich|ヴィレル＝プルイシュ
+Gonnelieu|ゴヌリュー
+Gouzeaucourt|グゾークール
+Trescault|トレスコー
+Havrincourt|アヴランクール
+Flesquieres|フレスキエール
+Marcoing|マルコワン
+Masnières|マニエール
+Bourlon|ブルロン
+Moeuvres|ムーヴル
+Fontaine Notre Dame|フォンテーヌ＝ノートルダム
+Fontaine-Notre Dame|フォンテーヌ＝ノートルダム
+Boursies|ブルシー
+Doignies|ドワニー
+Beaumetz|ボーメッツ＝レ＝カンブレー
+Beaumetz-les-Cambrai|ボーメッツ＝レ＝カンブレー
+Inchy|アンシー
+Caudry|コードリー
+Fins|ファン
+Bohain|ボアン
+Landrecies|ランドルシー
+Avesnes|アヴェーヌ
+Trelon|トレロン
+Hirson|イルソン
+Aubenton|オーバントン
+Origny|オリニー
+St Quentin|サン＝カンタン
+Montdidier|モンディディエ
+Roye|ロワ
+Beuvraignes|ブーヴレーニュ
+Lassigny|ラシニー
+Thiescourt|ティエクール
+Ressons|ルソン＝シュル＝マッツ
+Noyon|ノワイヨン
+Guiscard|ギスカール
+Chauny|ショーニー
+Tergnier|テルニエ
+Compiegne|コンピエーニュ
+Tracy le Val|トラシー＝ル＝ヴァル
+Nampcel|ナンセル
+Autreches|オートレッシュ
+Audignicourt|オディニクール
+Fontenoy|フォントノワ
+Vic sur Aisne|ヴィク＝シュル＝エーヌ
+Senlis|サンリス
+Villers-Cotterets|ヴィレル＝コトレ
+Meaux|モー
+Montmirail|モンミライユ
+Esternay|エステルネ
+Courgivaux|クールジヴォー
+Monthyon|モンティヨン
+Etavigny|エタヴィニー
+Placy|プラシー
+Lizy|リジー＝シュル＝ウルク
+Paris|パリ
+# ---------------------------------------------------------------- エーヌ・シャンパーニュ
+Laon|ラン
+Sissonne|シソンヌ
+Marle|マルル
+Crecy sur Serre|クレシー＝シュル＝セール
+Rozoy sur Serre|ロゾワ＝シュル＝セール
+Coucy|クシー＝ル＝シャトー
+Coucy le Chateau|クシー＝ル＝シャトー
+Anizy le Chateau|アニジー＝ル＝シャトー
+Anizy|アニジー＝ル＝シャトー
+Pinon|ピノン
+Vauxaillon|ヴォーザイヨン
+Laffaux|ラフォー
+Chavignon|シャヴィニョン
+Pargny-Filain|パルニー＝フィラン
+Pargny|パルニー
+Chevregny|シュヴルニー
+Braye en Laonnois|ブレ＝アン＝ラノワ
+Cerny|セルニー＝アン＝ラノワ
+Cerny en Laonnois|セルニー＝アン＝ラノワ
+Ailles|アイユ
+Chamouille|シャムイユ
+Bruyeres|ブリュイエール
+Chavonne|シャヴォンヌ
+Ostel|オステル
+Vailly|ヴァイイ＝シュル＝エーヌ
+Missy|ミシー＝シュル＝エーヌ
+Chivy|シヴィ
+Bucy|ビュシー
+Soissons|ソワソン
+Craonne|クラオンヌ
+Corbeny|コルブニー
+Vauclerc|ヴォークレール
+Bouconville|ブーコンヴィル
+Parfondru|パルフォンドリュ
+Juvincourt|ジュヴァンクール
+Amifontaine|アミフォンテーヌ
+Prouvais|プルーヴェ
+Gizy|ジジー
+St Erme|サン＝テルム
+Lappion|ラピオン
+Bucy les Pierrepont|ビュシー＝レ＝ピエールポン
+Asfeld|アスフェルド
+Berry au Bac|ベリー＝オー＝バック
+Loivre|ロワーヴル
+Brimont|ブリモン
+Courcy|クルシー
+Bétheny|ベトニー
+Betheny|ベトニー
+Berru|ベリュ
+Nogent-l'Abbesse|ノジャン＝ラベス
+Rheims|ランス（マルヌ）
+Reims|ランス（マルヌ）
+Sillery|シルリー
+Prunay|プリュネ
+Prosnes|プロヌ
+Auberive|オーベリーヴ
+Vaudesincourt|ヴォードサンクール
+St Hilaire le Grand|サン＝ティレール＝ル＝グラン
+Somme Py|ソンム＝ピ
+Somme-Py|ソンム＝ピ
+Ste Marie-a-Py|サント＝マリー＝ア＝ピ
+Perthes|ペルト＝レ＝ユルリュス
+Mesnil|メニル＝レ＝ユルリュス
+Massiges|マシージュ
+Ville sur Tourbe|ヴィル＝シュル＝トゥルブ
+Cernay en Dormois|セルネー＝アン＝ドルモワ
+Manre|マンル
+Monthois|モントワ
+Machault|マショー
+Juniville|ジュニヴィル
+Warmeriville|ワルムリヴィル
+Rethel|ルテル
+Chateau-Porcien|シャトー＝ポルシアン
+Attigny|アティニー
+Vouziers|ヴージエ
+Grandpre|グランプレ
+Ste Menehould|サント＝ムヌー
+Vertus|ヴェルテュ
+Ecury-le-Repos|エキュリー＝ル＝ルポ
+Sompuis|ソンピュイ
+Vitry le Francois|ヴィトリー＝ル＝フランソワ
+Vitry le François|ヴィトリー＝ル＝フランソワ
+Maisons en Champagne|メゾン＝アン＝シャンパーニュ
+Revigny|ルヴィニー
+Vaubécourt|ヴォーベクール
+Charleville|シャルルヴィル
+Mezieres|メジエール
+Mézières|メジエール
+Sedan|スダン
+Mouzon|ムーゾン
+Warcq|ワルク
+# ---------------------------------------------------------------- アルゴンヌ・ヴェルダン・ロレーヌ
+Binarville|ビナルヴィル
+Vienne le Chateau|ヴィエンヌ＝ル＝シャトー
+Boureuilles|ブールイユ
+Vauquois|ヴォークワ
+Cheppy|シェピー
+Varennes|ヴァレンヌ
+Cierges|シエルジュ
+Romagne|ロマーニュ
+Avocourt|アヴォクール
+Malancourt|マランクール
+Haucourt|オークール
+Bethincourt|ベタンクール
+Cuisy|キュイジー
+Forges|フォルジュ＝シュル＝ムーズ
+Samogneux|サモニュー
+Consenvoye|コンサンヴォワ
+Sivry sur Meuse|シヴリー＝シュル＝ムーズ
+Dun|ダン＝シュル＝ムーズ
+Dun sur Meuse|ダン＝シュル＝ムーズ
+Stenay|ストネ
+Montmédy|モンメディ
+Longuyon|ロンギュヨン
+Longwy|ロンウィ
+Audun le Roman|オダン＝ル＝ロマン
+Briey|ブリエ
+Spincourt|スパンクール
+Damvillers|ダンヴィレール
+Marville|マルヴィル
+Jametz|ジャメ
+Louvemont|ルーヴモン
+Thiaumont|ティオーモン
+Fleury|フルーリー＝ドゥヴァン＝ドゥオモン
+Douaumont|ドゥオモン
+Vacherauville|ヴァシュロヴィル
+Ornes|オルヌ
+Damloup|ダンルー
+Moulainville|ムーランヴィル
+Etain|エタン
+Etraye|エトレ
+Gincrey|ジャンクレ
+Romagne-sous-les-Côtes|ロマーニュ＝スー＝レ＝コート
+Ville au Montois|ヴィル＝オー＝モントワ
+Fresnes en Woevre|フレーヌ＝アン＝ヴォエヴル
+Fresnes|フレーヌ＝アン＝ヴォエヴル
+Watronville|ワトロンヴィル
+Hannonville|アノンヴィル
+Riaville|リアヴィル
+Ronvaux|ロンヴォー
+Senon|スノン
+Jeandelize|ジャンドリーズ
+Conflans|コンフラン＝アン＝ジャルニジー
+Mars la Tour|マルス＝ラ＝トゥール
+Mars-la-Tour|マルス＝ラ＝トゥール
+St Mihiel|サン＝ミエル
+Chauvoncourt|ショーヴォンクール
+Apremont|アプルモン
+Lamorville|ラモルヴィル
+Vigneulles|ヴィニュール
+Seuzey|スゼ
+Vaux les Palameix|ヴォー＝レ＝パラメ
+Troyon|トロワイヨン
+Richecourt|リシュクール
+Lahayville|ラエヴィル
+Seicheprey|セシュプレ
+Bouillonville|ブイヨンヴィル
+Flirey|フリレー
+Fey en Haye|フェ＝アン＝エ
+Pont-a-Mousson|ポン＝タ＝ムッソン
+Mousson|ムッソン（ポン＝タ＝ムッソン）
+Nancy|ナンシー
+Champenoux|シャンプヌー
+Einville|アンヴィル
+Luneville|リュネヴィル
+Parroy|パロワ
+Paroy|パロワ
+Leintrey|ラントレ
+Embermenil|アンベルメニル
+Blamont|ブラモン
+Badonviller|バドンヴィレール
+Baccarat|バカラ
+Gerbeviller|ジェルブヴィレール
+Mortagne|モルターニュ川
+St Dié|サン＝ディエ
+Raon|ラオン＝レタップ
+Senones|スノーヌ
+Ban de Sapt|バン＝ド＝サプト
+Nompatelize|ノンパトリーズ
+Provenchères|プロヴァンシェール
+Laveline|ラヴリーヌ
+Saulxures|ソルシュール
+Deuxville|ドゥーヴィル
+Moncel|モンセル
+Gerbéviller|ジェルブヴィレール
+# ---------------------------------------------------------------- 東部戦線
+Warsaw|ワルシャワ
+Varsovie|ワルシャワ
+Lodz|ウッチ
+Lowicz|ウォヴィチ
+Bolimow|ボリムフ
+Rawka|ラフカ川
+Pilica|ピリツァ川
+Narew|ナレフ川
+Bobr|ボブル川
+Ostrolenka|オストロウェンカ
+Pultusk|プウトゥスク
+Mlawa|ムワヴァ
+Przasnysz|プシャスニシュ
+Plock|プウォツク
+Kalisch|カリシュ
+Kielce|キェルツェ
+Opatow|オパトゥフ
+Augustowo|アウグストゥフ
+Suwalki|スヴァウキ
+Suvalki|スヴァウキ
+Lipsk|リプスク
+Kalwaria|カルヴァリヤ
+Mariampol|マリヤンポレ
+Olita|オリタ（アリートゥス）
+Kovno|コヴノ
+Rossieny|ロシエニ
+Novo-Alexandrovsk|ノヴォ＝アレクサンドロフスク（ザラサイ）
+Vilna|ヴィルナ
+Vidzy|ヴィドズィ
+Svir|スヴィリ
+Krevo|クレヴォ
+Smorgoni|スモルゴニ
+Novogrodek|ノヴォグルデク
+Slonim|スロニム
+Grodno|グロドノ
+Bielsk|ビェルスク
+Brest|ブレスト＝リトフスク
+Brest Litowsk|ブレスト＝リトフスク
+Brest-Litowsk|ブレスト＝リトフスク
+Litovsk|ブレスト＝リトフスク
+Vlodava|ヴウォダヴァ
+Wlodawa|ヴウォダヴァ
+Cholm|ホルム（ヘウム）
+Krasnostav|クラスヌィスタフ
+Grabowiec|グラボヴィエツ
+Sokal|ソカル
+Kovel|コーヴェリ
+Vladimir|ウラジーミル＝ヴォルィンスキー
+Loutsk|ルーツク
+Rovno|ロヴノ
+Gorokhov|ゴロホフ
+Pinsk|ピンスク
+Berezina|ベレジナ川
+Riga|リガ
+Mitau|ミタウ
+Dwinsk|ドヴィンスク
+Dvinsk|ドヴィンスク
+Duenamuende|デューナミュンデ
+Wenden|ヴェンデン（ツェーシス）
+Libau|リバウ
+Moon|ムーン島
+Lemberg|レンベルク（リヴィウ）
+Lemburg|レンベルク（リヴィウ）
+Przemysl|プシェミシル
+Medyka|メディカ
+Jaroslav|ヤロスワフ
+Cracow|クラクフ
+Tarnow|タルヌフ
+Gorlice|ゴルリツェ
+Uzsok|ウジョク峠
+Stanislau|スタニスラウ
+Halicz|ハリチ
+Kolomea|コロメア
+Worochta|ヴォロフタ
+Jablonica|ヤブロニツァ
+Tlumacz|トゥルマチ
+Rohatyn|ロハティン
+Brzezany|ブジェジャニ
+Zlota|ズウォタ・リパ川
+Lipa|リパ川
+Zloczow|ズウォチュフ
+Zborow|ズボルフ
+Brody|ブロディ
+Zalosce|ザウォシツェ
+Tarnopol|タルノポリ
+Trembowla|トレンボヴラ
+Skalat|スカワト
+Zbaraz|ズバラシュ
+Husiatyn|フシャチン
+Husjatin|フシャチン
+Skala|スカワ
+Bojan|ボヤン
+Vatra|ヴァトラ・ドルネイ
+Bukowina|ブコヴィナ
+# ---------------------------------------------------------------- ルーマニア・バルカン・イタリア
+Bucarest|ブカレスト
+Bucharest|ブカレスト
+Buzeu|ブザウ
+Putna|プトナ川
+Marasesti|マラシェシュティ
+Odobesci|オドベシュティ
+Focsani|フォクシャニ
+Iresti|イレシュティ
+Slanic|スラニク
+Ocna|オクナ
+Isaccea|イサクチャ
+Jiu|ジウ川
+Sereth|シレト川
+Hermannstadt|ヘルマンシュタット（シビウ）
+Kronstadt|クロンシュタット（ブラショフ）
+Brasso|クロンシュタット（ブラショフ）
+Arad|アラド
+Maros|マロシュ川
+Nish|ニシュ
+Mitrovica|ミトロヴィツァ
+Uskub|ユスキュプ（スコピエ）
+Monastir|モナスティル（ビトラ）
+Varna|ヴァルナ
+Udine|ウーディネ
+Tolmino|トルミーノ
+Laibach|ライバッハ（リュブリャナ）
+Trente|トレント
+Campitello|カンピテッロ
+Salzburg|ザルツブルク

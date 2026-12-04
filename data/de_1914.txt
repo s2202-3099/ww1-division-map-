@@ -1,0 +1,97 @@
+# ドイツ軍の師団：平時の司令部所在地と、1914年8月の動員時の軍団・軍（一般的な戦史・Cron による概略）
+# 原名（251 Divisions の見出し）|平時の所在地（空欄は動員時に編成）|1914年8月の軍団|1914年8月の軍
+1st Guard Division|Berlin|近衛軍団|第2軍
+2d Guard Division|Berlin|近衛軍団|第2軍
+3d Guard Division||近衛予備軍団|第2軍
+1st Guard Reserve Division||近衛予備軍団|第2軍
+2d Guard Reserve Division||第10予備軍団|第2軍
+Guard Cavalry Division|Berlin|第1騎兵軍団|第2軍
+Guard Ersatz Division|||第6軍
+1st Division|Königsberg|第1軍団|第8軍
+2d Division|Insterburg|第1軍団|第8軍
+3d Division|Stettin|第2軍団|第1軍
+4th Division|Bromberg|第2軍団|第1軍
+5th Division|Frankfurt (Oder)|第3軍団|第1軍
+6th Division|Brandenburg an der Havel|第3軍団|第1軍
+7th Division|Magdeburg|第4軍団|第1軍
+8th Division|Halle|第4軍団|第1軍
+9th Division|Glogau|第5軍団|第5軍
+10th Division|Posen|第5軍団|第5軍
+11th Division|Breslau|第6軍団|第4軍
+12th Division|Neisse|第6軍団|第4軍
+13th Division|Münster|第7軍団|第2軍
+14th Division|Düsseldorf|第7軍団|第2軍
+15th Division|Köln|第8軍団|第4軍
+16th Division|Trier|第8軍団|第4軍
+17th Division|Schwerin|第9軍団|第1軍
+18th Division|Flensburg|第9軍団|第1軍
+19th Division|Hannover|第10軍団|第2軍
+20th Division|Hannover|第10軍団|第2軍
+21st Division|Frankfurt am Main|第18軍団|第4軍
+22d Division|Kassel|第11軍団|第3軍
+23d Division|Dresden|第12軍団|第3軍
+24th Division|Leipzig|第19軍団|第3軍
+25th Division|Darmstadt|第18軍団|第4軍
+26th Division|Stuttgart|第13軍団|第5軍
+27th Division|Ulm|第13軍団|第5軍
+28th Division|Karlsruhe|第14軍団|第7軍
+29th Division|Freiburg im Breisgau|第14軍団|第7軍
+30th Division|Straßburg|第15軍団|第7軍
+31st Division|Saarbrücken|第21軍団|第6軍
+32d Division|Dresden|第12軍団|第3軍
+33d Division|Metz|第16軍団|第5軍
+34th Division|Metz|第16軍団|第5軍
+35th Division|Thorn|第17軍団|第8軍
+36th Division|Danzig|第17軍団|第8軍
+37th Division|Allenstein|第20軍団|第8軍
+38th Division|Erfurt|第11軍団|第3軍
+39th Division|Colmar|第15軍団|第7軍
+40th Division|Chemnitz|第19軍団|第3軍
+41st Division|Deutsch Eylau|第20軍団|第8軍
+42d Division|Saarburg|第21軍団|第6軍
+1st Bavarian Division|München|第1バイエルン軍団|第6軍
+2d Bavarian Division|Augsburg|第1バイエルン軍団|第6軍
+3d Bavarian Division|Landau in der Pfalz|第2バイエルン軍団|第6軍
+4th Bavarian Division|Würzburg|第2バイエルン軍団|第6軍
+5th Bavarian Division|Nürnberg|第3バイエルン軍団|第6軍
+6th Bavarian Division|Regensburg|第3バイエルン軍団|第6軍
+1st Reserve Division||第1予備軍団|第8軍
+3d Reserve Division|||第8軍
+5th Reserve Division||第3予備軍団|第1軍
+6th Reserve Division||第3予備軍団|第1軍
+7th Reserve Division||第4予備軍団|第1軍
+9th Reserve Division||第5予備軍団|第5軍
+10th Reserve Division||第5予備軍団|第5軍
+11th Reserve Division||第6予備軍団|第5軍
+12th Reserve Division||第6予備軍団|第5軍
+13th Reserve Division||第7予備軍団|第2軍
+14th Reserve Division||第7予備軍団|第2軍
+15th Reserve Division||第8予備軍団|第4軍
+16th Reserve Division||第8予備軍団|第4軍
+17th Reserve Division||第9予備軍団|第1軍
+18th Reserve Division||第9予備軍団|第1軍
+19th Reserve Division||第10予備軍団|第2軍
+21st Reserve Division||第18予備軍団|第4軍
+22d Reserve Division||第4予備軍団|第1軍
+23d Reserve Division||第12予備軍団|第3軍
+24th Reserve Division||第12予備軍団|第3軍
+25th Reserve Division||第18予備軍団|第4軍
+26th Reserve Division||第14予備軍団|第7軍
+28th Reserve Division||第14予備軍団|第7軍
+33d Reserve Division|||第5軍
+36th Reserve Division||第1予備軍団|第8軍
+1st Bavarian Reserve Division||第1バイエルン予備軍団|第6軍
+5th Bavarian Reserve Division||第1バイエルン予備軍団|第6軍
+30th Bavarian Reserve Division|||第7軍
+Bavarian Ersatz Division|||第6軍
+4th Ersatz Division|||第6軍
+5th Ersatz Division|||第7軍
+10th Ersatz Division|||第6軍
+19th Ersatz Division|||第6軍
+1st Cavalry Division|Königsberg||第8軍
+2d Cavalry Division||第1騎兵軍団（後に第2）|第1軍
+4th Cavalry Division (Dismounted)||第2騎兵軍団|第1軍
+6th Cavalry Division (Dismounted)||第4騎兵軍団|第5軍
+7th Cavalry Division (Dismounted)||第3騎兵軍団|第6軍
+Bavarian Cavalry Division||第3騎兵軍団|第6軍
+1st Landwehr Division|||第8軍

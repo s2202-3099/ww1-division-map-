@@ -1,0 +1,43 @@
+# 第一次世界大戦 師団所在図 1914–1918
+
+第一次世界大戦の各国の陸軍の師団について、概略の所在と上級部隊を日ごと・月ごとに地図・時空キューブ・編制の樹形図・一覧でたどれるページです。日本陸軍版（[rikugun-shidan-map](https://github.com/s2202-3099/rikugun-shidan-map)）・ドイツ軍版（[wehrmacht-division-map](https://github.com/s2202-3099/wehrmacht-division-map)）と同じ仕組みで作っています。
+
+公開ページは `docs/` を GitHub Pages で配信します。
+
+## 収録の状況
+
+| 国 | 典拠 | 状況 |
+|---|---|---|
+| ドイツ | U.S. War Department, *Histories of Two Hundred and Fifty-One Divisions of the German Army* (1920)（Project Gutenberg #55620） | 248師団の経過を本文から機械的に抽出済み。上級部隊は1914年8月の動員時のみ |
+| フランス | *Les Armées françaises dans la Grande Guerre* 第10巻（大部隊の戦闘序列） | 未着手 |
+| イギリス帝国 | Becke, *Order of Battle of Divisions*（英国公刊戦史） | 未着手 |
+| アメリカ | *Order of Battle of the United States Land Forces in the World War*（CMH） | 未着手 |
+| ロシア | Русская армия в Великой войне（grwar.ru） | 未着手 |
+| オーストリア＝ハンガリー | *Österreich-Ungarns letzter Krieg* の戦闘序列 | 未着手 |
+| オスマン帝国 | Erickson, *Ordered to Die* ほか | 未着手 |
+
+## 作り方
+
+```
+pip install -r requirements.txt
+python3 scripts/extract_de251.py <55620-0.txt>   # 251 Divisions の本文 → data/src/de251.json
+python3 front/make_front.py                      # 勢力圏・前線 → front/front.json
+python3 front/borders.py                         # 1914年の国境 → template/borders.txt
+python3 scripts/build_data.py                    # → data/data.json
+python3 scripts/assemble.py                      # テンプレート＋データ → docs/
+```
+
+地名辞典は geonamescache（GeoNames の人口500以上の都市）と、GeoNames の郵便番号データ（仏・白・独・盧・波・伊・墺の市町村、`gaz/postal/` に置く。リポジトリには入れていない）を合わせて使います。
+
+## ファイル
+
+- `data/src/de251.json` ドイツ軍の師団ごとの所在の行（日付・地名・座標・地域見出し）
+- `data/de_1914.txt` ドイツ軍の師団の平時の所在地と1914年8月の軍団・軍
+- `data/regions.txt` 地域見出し・戦場名の代表点と日本語名
+- `data/kana.txt` 地名の日本語表記
+- `data/events.txt` 作戦・戦闘
+- `data/routes.txt` 主要鉄道
+- `front/make_front.py` 前線の折れ線（主な時点ごとに手で引き、間は10日ごとに補間）、勢力圏、包囲された要塞・橋頭堡
+- `front/world_1914.geojson` historical-basemaps（A. Ourednik、GPL-3.0）の1914年の世界図
+
+所在・前線とも概略で、誤りを含む可能性があります。研究に使う場合は原典で確認してください。

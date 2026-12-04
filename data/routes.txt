@@ -1,0 +1,57 @@
+# 主要な鉄道（概略）  種類|名称|開通(YYYY-MM、空=開戦前)|廃止(空=終戦まで)|経由地;経由地;…（地名か「名前=緯度,経度」。間は直線でつないだ概略）
+# ---------------- ドイツ本国（動員・西方への展開に使った幹線）
+rail|ベルリン〜ハノーファー〜ケルン|||Berlin;Stendal;Hannover;Minden;Hamm;Dortmund;Duisburg;Köln
+rail|ケルン〜アーヘン〜リエージュ〜ブリュッセル|||Köln;Aachen;Liège;Leuven;Brussels
+rail|ケルン〜コブレンツ〜トリーア〜メッツ|||Köln;Bonn;Koblenz;Trier;Metz
+rail|ベルリン〜ハレ〜フランクフルト|||Berlin;Wittenberg;Halle;Erfurt;Eisenach;Bebra;Fulda;Frankfurt am Main
+rail|フランクフルト〜マインツ〜ザールブリュッケン〜メッツ|||Frankfurt am Main;Mainz;Bingen am Rhein;Kaiserslautern;Saarbrücken;Metz
+rail|フランクフルト〜マンハイム〜シュトラースブルク〜ミュールハウゼン|||Frankfurt am Main;Mannheim;Karlsruhe;Strasbourg;Colmar;Mulhouse
+rail|ベルリン〜ライプツィヒ〜ニュルンベルク〜ミュンヘン|||Berlin;Leipzig;Hof;Nürnberg;München
+rail|ベルリン〜ポーゼン〜ワルシャワ|||Berlin;Frankfurt (Oder);Poznań;Kutno;Warsaw
+rail|ベルリン〜シュナイデミュール〜ケーニヒスベルク〜アイトクーネン（東部鉄道）|||Berlin;Küstrin=52.57,14.63;Piła;Bydgoszcz;Malbork;Kaliningrad;Chernyakhovsk;Kybartai
+rail|トルン〜アレンシュタイン〜インステルブルク|||Toruń;Iława;Olsztyn;Korsze=54.17,21.14;Chernyakhovsk
+rail|ベルリン〜ブレスラウ〜オーデルベルク|||Berlin;Frankfurt (Oder);Wrocław;Opole;Bohumín
+rail|ブレスラウ〜カトヴィッツ〜クラクフ|||Wrocław;Opole;Gliwice;Katowice;Kraków
+# ---------------- 西部戦線の後方（フランス・ベルギー）
+rail|パリ〜アミアン〜ブローニュ・カレー|||Paris;Creil;Amiens;Abbeville;Boulogne-sur-Mer;Calais
+rail|パリ〜コンピエーニュ〜サン＝カンタン〜モブージュ|||Paris;Creil;Compiègne;Noyon;Saint-Quentin;Busigny=50.03,3.47;Maubeuge
+rail|パリ〜ランス〜メジエール|||Paris;Meaux;Château-Thierry;Épernay;Reims;Rethel;Charleville-Mézières
+rail|パリ〜ナンシー〜ストラスブール（東部本線）|||Paris;Meaux;Châlons-en-Champagne;Vitry-le-François;Bar-le-Duc;Toul;Nancy;Lunéville;Avricourt
+rail|ヴェルダン〜メッツ|||Verdun;Étain;Conflans-en-Jarnisy;Metz
+rail|リール〜ドゥエー〜カンブレー〜サン＝カンタン（ドイツ軍の前線後方の横の線）|||Lille;Douai;Cambrai;Busigny=50.03,3.47;Hirson;Charleville-Mézières;Sedan;Montmédy;Longuyon;Metz
+rail|ブリュッセル〜ナミュール〜シャルルロワ〜モブージュ|||Brussels;Namur;Charleroi;Maubeuge
+rail|ブリュッセル〜ヘント〜ブルッヘ〜オーステンデ|||Brussels;Gent;Brugge;Oostende
+rail|ブリュッセル〜アントウェルペン|||Brussels;Mechelen;Antwerpen
+rail|リール〜コルトレイク〜ヘント|||Lille;Kortrijk;Gent
+rail|ナミュール〜アルロン〜ルクセンブルク|||Namur;Arlon;Luxembourg
+rail|聖なる道（バル＝ル＝デュック〜ヴェルダン、ムーズ軽便鉄道と道路）|||Bar-le-Duc;Souilly=49.03,5.28;Verdun
+# ---------------- 東部戦線
+rail|ワルシャワ〜ブレスト＝リトフスク〜ミンスク〜モスクワ|||Warsaw;Siedlce;Brest;Baranovichi;Minsk;Orsha;Smolensk;Vyazma;Moscow
+rail|ペトログラード〜プスコフ〜ドヴィンスク〜ヴィルナ〜ワルシャワ|||Saint Petersburg;Luga;Pskov;Daugavpils;Vilnius;Hrodna;Białystok;Warsaw
+rail|ヴィルナ〜コヴノ〜アイトクーネン|||Vilnius;Kaunas;Kybartai
+rail|リガ〜ドヴィンスク〜ポロツク|||Riga;Daugavpils;Polatsk;Vitebsk;Smolensk
+rail|リガ〜ミタウ〜リバウ|||Riga;Jelgava;Liepāja
+rail|ワルシャワ〜イヴァンゴロド〜ルブリン〜コーヴェリ|||Warsaw;Dęblin;Lublin;Chełm;Kovel;Sarny;Korosten;Kyiv
+rail|ブレスト＝リトフスク〜コーヴェリ〜ロヴノ|||Brest;Kovel;Rivne;Berdychiv;Kyiv
+rail|クラクフ〜タルヌフ〜プシェミシル〜レンベルク（ガリツィア横断鉄道）|||Kraków;Tarnów;Rzeszów;Przemyśl;Lviv;Ternopil;Pidvolochysk=49.53,26.14;Proskurov=49.42,27.0
+rail|レンベルク〜スタニスラウ〜チェルノヴィッツ|||Lviv;Stryi;Ivano-Frankivsk;Kolomyia;Chernivtsi;Suceava;Iași
+rail|ウィーン〜クラクフ（北部鉄道）|||Wien;Břeclav;Přerov;Ostrava;Kraków
+rail|ブダペスト〜ムンカーチ〜カルパティア越え〜レンベルク|||Budapest;Miskolc;Chop=48.43,22.2;Mukachevo;Stryi;Lviv
+rail|キエフ〜ハリコフ〜ロストフ|||Kyiv;Poltava;Kharkiv;Lozova=48.89,36.32;Rostov-on-Don
+rail|キエフ〜オデッサ|||Kyiv;Kozyatyn=49.71,28.83;Zhmerynka;Odesa
+# ---------------- 中欧・バルカン・オスマン
+rail|ウィーン〜ブダペスト〜ベオグラード〜ニシュ〜ソフィア〜コンスタンティノープル（オリエント急行の線）|||Wien;Győr;Budapest;Szeged=46.25,20.15;Novi Sad;Belgrade;Niš;Sofia;Plovdiv;Edirne;Istanbul
+rail|ニシュ〜ユスキュプ〜サロニカ|||Niš;Skopje;Veles;Thessaloniki
+rail|ブダペスト〜ブラショフ〜ブカレスト|||Budapest;Oradea;Cluj-Napoca;Brașov;Ploiești;Bucharest
+rail|ブカレスト〜コンスタンツァ|||Bucharest;Fetești=44.38,27.83;Constanța
+rail|ウィーン〜ライバッハ〜トリエステ（南部鉄道）|||Wien;Graz;Maribor;Ljubljana;Trieste
+rail|ヴェネツィア〜ウーディネ〜ゴリツィア|||Venice;Treviso;Udine;Gorizia
+rail|インスブルック〜ボーツェン〜トレント〜ヴェローナ（ブレンナー鉄道）|||Innsbruck;Bolzano;Trento;Verona
+rail|アナトリア鉄道（コンスタンティノープル〜アンカラ）|||Istanbul;İzmit;Eskişehir;Ankara
+rail|バグダード鉄道（エスキシェヒル〜コンヤ〜アダナ〜アレッポ、トロス・アマヌス区間は1918年まで未完）|||Eskişehir;Afyonkarahisar;Konya;Ereğli=37.51,34.05;Adana;İslahiye=37.03,36.63;Aleppo;Ras al-Ayn=36.85,40.07
+rail|ヒジャーズ鉄道（ダマスカス〜アンマン〜マアーン〜メディナ）|||Damascus;Daraa;Amman;Ma'an=30.19,35.73;Tabuk=28.38,36.57;Medina
+rail|ダマスカス〜ベイルート|||Damascus;Rayak=33.85,36.0;Beirut
+rail|パレスチナの鉄道（ダラア〜ハイファ、エル・アフーレ〜ベエルシェバ）|||Daraa;Samakh=32.7,35.58;Afula=32.61,35.29;Tulkarm=32.31,35.03;Lod=31.95,34.9;Beersheba
+rail|シナイ軍用鉄道（カンタラ〜エル・アリシュ〜ガザ、英軍が延長）|1916-03||Qantara=30.86,32.32;Romani=30.99,32.66;Arish=31.13,33.8;Rafah=31.29,34.25;Gaza
+rail|バグダード〜サーマッラー|||Baghdad;Samarra
+rail|バスラ〜クート〜バグダード（英軍の軍用鉄道、概略）|1916-11||Basra;Nasiriyah=31.04,46.26;Kut=32.5,45.82;Baghdad
