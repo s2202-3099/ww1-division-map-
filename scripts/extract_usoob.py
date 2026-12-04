@@ -27,6 +27,18 @@ def num(s):
     return int(s)
 
 
+def swap38(n):
+    """3 と 8 を一字ずつ入れ替えた数の集合"""
+    s = str(n)
+    out = set()
+    for i, c in enumerate(s):
+        if c in '38':
+            out.add(int(s[:i] + ('8' if c == '3' else '3') + s[i + 1:]))
+    if len(out) > 1:
+        out.add(int(s.replace('3', 'x').replace('8', '3').replace('x', '8')))
+    return out
+
+
 def split_divs(txt):
     pages = re.split(r'\f|\n(?=\s*\d{1,3}\s*\n)', txt)
     lines = txt.split('\n')
@@ -36,9 +48,12 @@ def split_divs(txt):
         m = HEAD.match(ln.strip())
         if m:
             try:
-                cur = num(m.group(1))
+                n = num(m.group(1))
             except ValueError:
-                pass
+                continue
+            # OCR は柱の 3 と 8 をよく取り違える（37th が 87th に化けるなど）。今の師団の綴り違いなら切り替えない
+            if not (cur and n != cur and cur in swap38(n)):
+                cur = n
             continue
         if cur:
             buf.setdefault(cur, []).append(ln)
@@ -125,28 +140,32 @@ def main():
         body = body[a:]
         rows, sups = [], []
         y = 1917
+        last = None
         near = None
         for par in re.split(r'\n\s*\n', body):
             p = par.strip()
             if not p:
                 continue
             m = re.search(r'\b(1917|1918|1919)\b', p[:400])
-            if re.match(r'^[A-Z ,.\-0-9]+$', p.split('\n')[0]) and m:  # 「TRAINING AND OPERATIONS OCT 19, 1917-NOV 11, 1918」
+            if re.match(r'^[A-Z ,.\-0-9]+$', p.split('\n')[0]) and re.search(r'[A-Z]{4,}', p.split('\n')[0]) and m:  # 「TRAINING AND OPERATIONS OCT 19, 1917-NOV 11, 1918」
                 y = int(re.search(r'(1917|1918|1919)', p).group(1))
+                last = None
                 continue
             cur = None
             for s in sentences(p):
                 d = find_date(s, y)
                 if d:
-                    if cur and d[1] < cur[1] - 6:
+                    # 段落をまたいでも月が大きく戻れば年を繰り上げる（見出しの年は「SEPT 25, 1917-NOV 11, 1918」の始まりの年）
+                    if last and d[0] == last[0] and d[1] < last[1] - 6:
                         d = (d[0] + 1, d[1], d[2]) if d[0] < 1919 else d
-                    cur = d
+                    cur = last = d
                     y = d[0]
                 if not cur:
                     continue
                 if not re.search(r'\bDiv\b|\bDHQ\b', s):
                     continue
-                f = find_place(s, I, near)
+                # 角括弧の文は砲兵旅団など一部の部隊や管理上の所属の話なので、所在は採らず上級部隊だけ採る
+                f = None if s.lstrip().startswith('[') else find_place(s, I, near)
                 ds = f'{cur[0]}-{cur[1]:02d}-{cur[2]:02d}'
                 if f:
                     nm, g = f
@@ -163,6 +182,16 @@ def main():
                         sups.append([ds, k, sname])
         if rows:
             rows.sort(key=lambda r: r[0])
+            # 日付順に並べ直した後でも、前線に出た後・休戦前の港は後続部隊の到着の話なので外す
+            from gaz import key as _k
+            seen, keep = False, []
+            for r in rows:
+                port = _k(r[1]) in PORTS
+                if port and seen and r[0] < '1918-11-11':
+                    continue
+                seen = seen or not port
+                keep.append(r)
+            rows = keep
             units.append({'num': n, 'rows': rows, 'sups': sups})
     json.dump(units, open(ROOT + '/data/src/us.json', 'w'), ensure_ascii=False, indent=0)
     print(len(units), 'divisions', sum(len(u['rows']) for u in units), 'rows', sum(len(u['sups']) for u in units), 'sups')

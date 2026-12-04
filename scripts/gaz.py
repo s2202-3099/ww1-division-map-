@@ -13,7 +13,8 @@ def key(s):
     s = ''.join(c for c in s if not unicodedata.combining(c))
     s = re.sub(r'^(st|ste|saint|sainte)[ .-]', lambda m: 'saint' + ('e' if m.group(1) in ('ste', 'sainte') else ''), s)
     s = re.sub(r'([ -])(st|ste)([ .-])', lambda m: m.group(1) + ('sainte' if m.group(2) == 'ste' else 'saint') + m.group(3), s)
-    return re.sub(r'[^a-z0-9]', '', s)
+    s = s.replace('й', 'и').replace('ё', 'е')
+    return re.sub(r'[^a-z0-9а-я]', '', s)
 
 
 def build():
@@ -61,8 +62,21 @@ def dist(a, b):
     return math.hypot(dx, dy)
 
 
+# 同名の別の町に引かれやすい地名を固定する（戦史に出る方の町）
+PIN = {
+    'belfort': (47.638, 6.863, 'FR', 50000, 'Belfort', ''),
+    'champlon': (49.055, 5.655, 'FR', 0, 'Champlon', ''),
+    'rosendael': (51.035, 2.405, 'FR', 0, 'Rosendaël', ''),
+    'thielt': (50.999, 3.327, 'BE', 20000, 'Tielt', ''),
+    'saintes': (45.746, -0.633, 'FR', 25000, 'Saintes', ''),
+    'givryenargonne': (48.948, 4.884, 'FR', 0, 'Givry-en-Argonne', ''),
+}
+
+
 def lookup(I, name, near=None, maxkm=None, ccs=None, adm=None):
     """綴りから座標を引く。near=(lat,lon) があれば最も近い候補、なければ人口の多い候補。adm（県名など）で絞れるときは絞る"""
+    if key(name) in PIN:
+        return PIN[key(name)]
     L = I.get(key(name))
     if not L:
         return None

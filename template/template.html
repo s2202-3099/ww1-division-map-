@@ -570,7 +570,7 @@ function drawMap(){
   // divisions -> clusters on screen grid
   const cell=W<600?18:16;const map=new Map();const lossNow=[];
   for(const d of divs){if(!visibleType(d))continue;const st=stateAt(d,t);if(!st)continue;const [x,y]=proj(st.lat,st.lon);
-    if(x<-20||y<-20||x>W+20||y>H+20)continue;const k=(d.t==='hq'?'h':d.t==='ally'?'x':'u')+Math.round(x/cell)+','+Math.round(y/cell);
+    if(x<-20||y<-20||x>W+20||y>H+20)continue;const k=(d.t==='hq'?'h':d.t==='ally'?'x':'u')+((d.nt||0)<4?'c':'e')+Math.round(x/cell)+','+Math.round(y/cell);
     let cl=map.get(k);if(!cl){cl={x:0,y:0,items:[],g:new Array(GROUPS.length).fill(0),types:{},ws:0};map.set(k,cl)}cl.items.push(d);cl.ws+=qW(d);if(kzAt(d,t))cl.kz=(cl.kz||0)+1;
     if(S.loss&&d.sl){const nx=d.tr[st.i+1];if(nx&&t>nx[0]-1&&d.sl.some(z=>z[0]===st.i+1))lossNow.push([x,y])}cl.x+=x;cl.y+=y;cl.g[st.g]++;cl.types[d.t]=(cl.types[d.t]||0)+1}
   clusters=[...map.values()];
@@ -680,9 +680,9 @@ function sheetExtra(d,t){let h='';
   return h}
 function renderSheet(){if(S.sel==null||S.pane!=='unit')return;const d=divs[S.sel];const t=Math.floor(S.t);const st=stateAt(d,S.t);
   const [fy,fm]=/^\d{4}-\d{2}$/.test(d.f)?d.f.split('-').map(Number):[1914,1];const fdate=/^\d{4}-\d{2}$/.test(d.f);
-  const status=d.es?d.es:d.ek==='annihilated'?`${fmt(d.e-1)}ごろ 壊滅`:d.ek==='surr'?'1918年 降伏':d.to?`${fmt(d.e)} ${byId[d.to].n}へ改編`:d.ek==='disbanded'?`${fmt(d.e)} ${d.t==='hq'||d.t==='brig'||d.t==='arm'?'廃止・改編':'解隊'}`:'終戦時に存続';const kzs=(d.kz||[]).map(z=>`${z[2]}（${fmt(z[0])}${z[1]-1>z[0]?'〜'+fmt(z[1]-1):''}）`);
+  const status=d.es?d.es:d.ek==='nodata'?`${fmt(d.e)}以降の所在は未収録`:d.ek==='annihilated'?`${fmt(d.e-1)}ごろ 壊滅`:d.ek==='surr'?'1918年 降伏':d.to?`${fmt(d.e)} ${byId[d.to].n}へ改編`:d.ek==='disbanded'?`${fmt(d.e)} ${d.t==='hq'||d.t==='brig'||d.t==='arm'?'廃止・改編':'解隊'}`:'終戦時に存続';const kzs=(d.kz||[]).map(z=>`${z[2]}（${fmt(z[0])}${z[1]-1>z[0]?'〜'+fmt(z[1]-1):''}）`);
   let rows=d.tr.map((s,k)=>{const g=d.nt||0;const now=st&&st.i===k;return `<li class="${now?'now':''}" style="--c:${GCOL[g]}"><button data-t="${s[0]}"><span class="ym">${s[0]===0&&fy<1914?'1914年1月時点':fmt(s[0])}</span><span>${s[1]}</span><span class="rg">${PL[s[1]][2]}</span></button></li>`+(d.sl||[]).filter(z=>z[0]===k).map(z=>`<li class="loss">⚓ <b>${z[2]}</b>${z[1]==='k'?'（兵員の大量海没）':'（装備・物資の大損害）'}：${z[3]}</li>`).join('')}).join('');
-  if(d.e!=null) rows+=`<li class="end"><button data-t="${Math.max(0,d.e-1)}"><span class="ym">${fmt(d.e)}</span><span>${d.ek==='annihilated'?'壊滅':d.ek==='surr'?'降伏':d.to?(byId[d.to].t==='brig'||byId[d.to].t==='arm'?'旅団へ改編':'師団へ改編'):d.t==='hq'||d.t==='brig'||d.t==='arm'?'廃止・改編':'解隊'}</span></button></li>`;
+  if(d.e!=null) rows+=`<li class="end"><button data-t="${Math.max(0,d.e-1)}"><span class="ym">${fmt(d.e)}</span><span>${d.ek==='nodata'?'以降の所在は未収録':d.ek==='annihilated'?'壊滅':d.ek==='surr'?'降伏':d.to?(byId[d.to].t==='brig'||byId[d.to].t==='arm'?'旅団へ改編':'師団へ改編'):d.t==='hq'||d.t==='brig'||d.t==='arm'?'廃止・改編':'解隊'}</span></button></li>`;
   sBody.innerHTML=`<dl class="facts">
    <dt>編成</dt><dd>${fdate?fy+'年'+fm+'月':d.f}・${d.b}</dd>${d.q?`<dt>編制区分</dt><dd>${QCAT[d.q][0]}<br><span class="qt">${TIER[QCAT[d.q][1]].l}（${TIER[QCAT[d.q][1]].d}）</span>${(d.at||[]).map(a=>`<br><span class="qt" style="color:${atAt(d,t)===a?'#ff8f84':'var(--ink-2)'}">大損害（${a[2]}）：${fmt(a[0])}から${a[1]>TMAX?'終戦・消滅まで一段薄く表示':'一段薄く表示（'+fmt(a[1])+'に再建）'}</span>`).join('')}</dd>`:''}${d.t==='arm'?'<dt>兵科</dt><dd>'+ARMK[d.k]+'</dd>':''}${d.t==='hq'?'<dt>種別</dt><dd>'+HQK[d.k]+'</dd>':''}
    <dt>原名</dt><dd>${d.c}</dd>

@@ -382,6 +382,23 @@ def corps_army_us(units, arm):
         arm[c] = L
 
 
+def build_simple(units, nat, src):
+    """開戦時の編制だけの師団（墺洪・露）。ob の日付は文字列、end 以降は所在未収録"""
+    out = []
+    for u in units:
+        tr = rows_to_tr(u['rows'])
+        if not tr:
+            continue
+        ob = [[tdate(a), n] for a, n in u['ob']]
+        d = {'id': f"{nat}_{u['key']}", 'nt': NATS.index(nat), 'n': NAT_PRE[nat] + u['ja'], 't': u['t'], 'c': u['orig'], 'oc': u['orig'], 'tr': tr, 'ob': ob,
+             'f': '開戦前（常設）' if u['rows'][0][0] < '1914-07' else ymstr(tr[0][0]), 'src': src, 'garr': u.get('garr', '')}
+        if u.get('end'):
+            d['e_'] = tdate(u['end'])
+            d['ek_'] = 'nodata'
+        out.append(d)
+    return out
+
+
 def arm_for(divs, arm):
     """上級部隊の名前（「仏第5軍」など）から、その国の総司令部への上下関係を補う"""
     for d in divs:
@@ -393,6 +410,132 @@ def arm_for(divs, arm):
                 arm[n] = [[0, TOP[nat]]]
 
 
+# ---------------------------------------------------------------- 前線をまたいだ所在を自軍の側へ寄せる
+CPN = {'de', 'ah', 'ot', 'bg'}
+
+
+def snap_to_front(divs):
+    """所在が前線の敵側にあるとき（前線の線は概略、所在は村や戦場の代表点なので、前線のすぐ近くでは左右が入れ違う）、
+    また前線から6km以内にあるときは、前線の最も近い点から自軍の側へ9km離した位置に置き直す（地図で両軍の印が重ならないように）。
+    部隊がとどまっている間に前線が動いた場合も、10日ごとに確かめて置き直す。前線から60km以上離れた所在はそのまま。
+    置き直した所在は地名に「＊」を付ける。"""
+    from shapely.geometry import Point, Polygon, LineString
+    from shapely.ops import nearest_points
+    F = json.load(open(ROOT + '/front/front.json'))
+    fr = sorted(F['fronts'], key=lambda f: f['t'])
+    ts = [f['t'] for f in fr]
+    import bisect
+    cache = {}
+
+    def lines_at(t):
+        i = bisect.bisect_right(ts, t + 1e-6) - 1
+        if i < 0:
+            return []
+        if i in cache:
+            return cache[i]
+        out = []
+        f = fr[i]
+        for lid, L in zip(f['id'], f['l']):
+            pts = list(zip(L[0::2], L[1::2]))
+            if len(pts) < 2:
+                continue
+            if lid == 'W':
+                cp = Polygon(pts + [(pts[-1][0], 30), (60, 30), (60, 72), (pts[0][0], 72)]).buffer(0)
+            elif lid == 'E':
+                cp = Polygon(pts + [(pts[-1][0], 30), (-12, 30), (-12, 72), (pts[0][0], 72)]).buffer(0)
+            elif lid == 'I':
+                en = Polygon(pts + [(pts[-1][0] + 0.4, 45.3), (14.5, 44.0), (6.0, 44.0), (6.0, 46.6)]).buffer(0)
+                cp = Polygon([(5, 44), (20, 44), (20, 48.5), (5, 48.5)]).difference(en)
+            elif lid == 'S':
+                en = Polygon(pts + [(pts[-1][0] + 1, pts[-1][1]), (26, 35), (18, 35), (pts[0][0] - 1, pts[0][1])]).buffer(0)
+                cp = Polygon([(17, 39), (27, 39), (27, 46), (17, 46)]).difference(en)
+            else:
+                continue
+            lat0 = sum(p[1] for p in pts) / len(pts)
+            k = math.cos(math.radians(lat0))
+            out.append((LineString(pts), cp, k))
+        cache[i] = out
+        return out
+
+    def snap(lat, lon, t, cpside):
+        q = Point(lon, lat)
+        for line, cp, k in lines_at(t):
+            npt = nearest_points(line, q)[0]
+            dx, dy = (lon - npt.x) * k * 111, (lat - npt.y) * 111
+            dk = math.hypot(dx, dy)
+            if dk > 60:
+                continue
+            ins = cp.contains(q)
+            ok = ins if cpside else not ins
+            if ok and dk >= 6:
+                return None
+            # 自軍の側の向き：線の向きに垂直な二方向のうち、自軍の側に入るほう
+            seg_d = 0.02
+            a = line.interpolate(max(0, line.project(npt) - seg_d))
+            b = line.interpolate(min(line.length, line.project(npt) + seg_d))
+            tx, ty = (b.x - a.x) * k, (b.y - a.y)
+            nrm = math.hypot(tx, ty) or 1
+            nx, ny = -ty / nrm, tx / nrm
+            for sgn in (1, -1):
+                cx = npt.x + sgn * nx * 9 / 111 / k
+                cy = npt.y + sgn * ny * 9 / 111
+                inside = cp.contains(Point(cx, cy))
+                if inside == cpside:
+                    return (round(cy, 3), round(cx, 3))
+            return None
+        return None
+
+    variants = {}
+    n_moved = 0
+    for d in divs:
+        nat = NATS[d['nt']]
+        if d.get('ek_') == 'nodata' and d.get('e_', 99) <= 9.5:
+            continue
+        cpside = nat in CPN
+        tr = d['tr']
+        end = d.get('e_', TMAX + 1)
+        new = []
+        for i, (t0, lab) in enumerate(tr):
+            t1 = tr[i + 1][0] if i + 1 < len(tr) else end
+            base = PL[lab]
+            samples = [t0]
+            g = math.floor(t0 * 3 + 1) / 3
+            while g < t1 - 1e-6 and g <= TMAX + 0.99:
+                samples.append(g)
+                g += 1 / 3
+            last = None
+            for k_, ts_ in enumerate(samples):
+                sp = snap(base[0], base[1], ts_, cpside)
+                key_ = sp or (base[0], base[1])
+                if k_ > 0 and key_ == last:
+                    continue
+                if k_ > 0 and last is not None and sp and abs(key_[0] - last[0]) < 0.02 and abs(key_[1] - last[1]) < 0.03:
+                    continue
+                if sp:
+                    vk = (lab, sp)
+                    if vk not in variants:
+                        nm = lab + '＊'
+                        j = 2
+                        while nm in PL:
+                            nm = f'{lab}＊{j}'
+                            j += 1
+                        PL[nm] = [sp[0], sp[1], PL[lab][2], PL[lab][3]]
+                        variants[vk] = nm
+                    new.append([round(ts_, 3), variants[vk]])
+                    n_moved += 1
+                else:
+                    new.append([round(ts_, 3), lab])
+                last = key_
+        # 同じ表示名が続くものはまとめる
+        out = []
+        for x in new:
+            if out and out[-1][1] == x[1]:
+                continue
+            out.append(x)
+        d['tr'] = out
+    print('front snap:', n_moved, 'points moved,', len(variants), 'variant places')
+
+
 # ---------------------------------------------------------------- 組み立て
 def finish(divs):
     for d in divs:
@@ -400,7 +543,7 @@ def finish(divs):
         d['b'] = tr[0][1]
         d['fl'] = tr[-1][1]
         d['e'] = d.pop('e_', None)
-        d['ek'] = 'disbanded' if d['e'] is not None else None
+        d['ek'] = d.pop('ek_', None) or ('disbanded' if d['e'] is not None else None)
         last = tr[-1][0]
         d['a'] = d['ob'][-1][1] if d['ob'] else ''
         d.setdefault('cm', [])
@@ -411,10 +554,15 @@ def finish(divs):
         nat = NATS[d['nt']]
         SRC = {'251': '所在は『Histories of 251 Divisions』（米AEF情報部、1920）の本文から機械的に拾った概略',
                'becke': '所在は、英国公刊戦史 Becke『Order of Battle of Divisions』に並ぶ戦闘への参加を、戦闘呼称委員会の呼称の期間・地点に当てた概略（戦闘と戦闘の間の所在は表さない）。上級部隊は同書の戦闘ごとの [軍団, 軍] による',
+               'grwar_ah': '開戦時の編制（師団と軍団）はルミャンツェフ『1914年8月の動員後のオーストリア＝ハンガリー軍の編制と構成の便覧』（grwar.ru）、軍団の軍への配属と8〜9月の所在は一般的な戦史による概略。' + d.get('garr', '') + '。1914年10月以降の所在はまだ収録していない',
+               'grwar_ru': '開戦時の編制（師団と軍団）と平時の司令部所在地はズヴェギンツォフ『1914年のロシア軍 詳細配置』（grwar.ru）、軍団の軍への配属と8〜9月の所在は一般的な戦史による概略。' + (d.get('garr', '') + '。' if d.get('garr') else '') + '1914年10月以降の所在はまだ収録していない',
+               'enwiki_dom': f"{d.get('dom', '')}の師団。所在は英語版ウィキペディアの記事の本文に出る戦闘名を戦闘呼称委員会の呼称などに当てた概略（記事が触れた戦闘をそのまま拾うので、加わっていない戦闘が混じることがある）。軍団への配属は一般的な戦史による概略",
                'usoob': '所在と上級部隊は、米国の公刊『Order of Battle of the United States Land Forces in the World War』第2巻の「Record of Events」の文から機械的に拾った概略',
                'frwiki': '所在と軍への配属は、仏語版ウィキペディアの記事（公刊戦史 AFGG 第10巻の師団の経過による）から機械的に拾った概略' + (f'。平時からの所属軍団は{d["org"]}' if d.get('org') else '')}
         d['s'] = f"{NAT_JA[nat]}軍。" + SRC.get(d.get('src'), '')
         d.pop('org', None)
+        d.pop('garr', None)
+        d.pop('dom', None)
     return divs
 
 
@@ -509,7 +657,23 @@ def main():
         G = json.load(open(ROOT + '/data/src/gb.json'))
         divs += build_gb(G)
         corps_army_gb(G, arm)
+    if os.path.exists(ROOT + '/data/src/dom.json'):
+        for u in json.load(open(ROOT + '/data/src/dom.json')):
+            tr = rows_to_tr(u['rows'])
+            if not tr:
+                continue
+            divs.append({'id': 'gb_' + u['key'], 'nt': NATS.index('gb'), 'n': '英' + u['ja'], 't': u['t'], 'c': u['orig'], 'oc': u['orig'] + f"（{u['dom']}）", 'tr': tr,
+                         'ob': [[tdate(a), n] for a, n in u['ob']], 'f': ymstr(tr[0][0]), 'src': 'enwiki_dom', 'dom': u['dom']})
+    for nat, f, src in (('ah', 'ah.json', 'grwar_ah'), ('ru', 'ru.json', 'grwar_ru')):
+        if os.path.exists(ROOT + '/data/src/' + f):
+            X = json.load(open(ROOT + '/data/src/' + f))
+            divs += build_simple(X['units'], nat, src)
+            for k, L in X['arm'].items():
+                arm.setdefault(k, [[tdate(a), n] for a, n in L])
+    for f, top in (('露北西方面軍', 'ru'), ('露南西方面軍', 'ru'), ('露大本営直轄', 'ru')):
+        arm.setdefault(f, [[0, TOP[top]]])
     arm_for(divs, arm)
+    snap_to_front(divs)
     for n in NATS:
         arm.setdefault(TOP[n], [[0, SIDE[n]]])
     for k in list(arm):  # 親としてだけ出てくる司令部（「英第4軍」など）にも上を補う
