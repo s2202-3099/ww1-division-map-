@@ -251,14 +251,120 @@ def corps_army_de(D):
     return arm
 
 
+# ---------------------------------------------------------------- フランス（仏語版 Wikipedia = AFGG 第10巻）
+PRE2NAT = {v: k for k, v in NAT_PRE.items()}
+
+
+def rows_to_tr(rows):
+    tr = []
+    for r in rows:
+        t = tdate(r[0])
+        if t > TMAX + 0.99:
+            continue
+        lab = place_label(r[1], r[2], r[3], r[4], r[6])
+        if tr and abs(tr[-1][0] - t) < 1e-6:
+            tr[-1] = [t, lab]
+        elif tr and tr[-1][1] == lab:
+            continue
+        else:
+            if tr and t < tr[-1][0]:
+                t = tr[-1][0]
+            tr.append([t, lab])
+    return tr
+
+
+def build_fr(units, nat='fr'):
+    out = []
+    for u in units:
+        tr = rows_to_tr(u['rows'])
+        if not tr:
+            continue
+        ob = []
+        spans = sorted(u['armies'])
+        for a, b, n in spans:
+            ta, tb = tdate(a), tdate(b) + 1 / 30
+            if ob and ob[-1][1] == n:
+                continue
+            if ob and ta - ob[-1][2] > 0.07:
+                ob.append([round(ob[-1][2], 3), '仏・総司令部予備または移動中', ta])
+            ob.append([round(ta, 3), n, tb])
+        ob = [[x[0], x[1]] for x in ob]
+        if not ob:
+            ob = [[tr[0][0], '仏・上級部隊の記録なし']]
+        e = tdate(u['end']) if u.get('end') else None
+        d = {'id': nat + '_' + u['key'], 'nt': NATS.index(nat), 'n': NAT_PRE[nat] + u['ja'], 't': u['t'], 'c': u['orig'], 'oc': u['title'], 'tr': tr, 'ob': ob,
+             'f': ymstr(tr[0][0]), 'src': 'frwiki', 'org': u.get('org')}
+        if e and e < TMAX:
+            d['e_'] = e
+        out.append(d)
+    return out
+
+
+def build_us(units, nat='us'):
+    out = []
+    for u in units:
+        n = u['num']
+        tr = rows_to_tr(u['rows'])
+        if not tr:
+            continue
+        ob = []
+        last = None
+        for ds, k, nm in sorted(u['sups'], key=lambda x: (x[0], x[1] != 'corps')):
+            if k != 'corps' and any(x[0] == ds and x[1] == 'corps' for x in u['sups']):
+                continue
+            if nm == last:
+                continue
+            ob.append([tdate(ds), nm])
+            last = nm
+        if not ob:
+            ob = [[tr[0][0], '米・上級部隊の記録なし']]
+        kind = '正規軍' if n <= 20 else ('州兵' if n <= 42 else '国民軍')
+        out.append({'id': f'{nat}_{n}', 'nt': NATS.index(nat), 'n': f'米第{n}歩兵師団', 't': 'inf', 'c': f'{n}th Division'.replace('1th', '1st').replace('2th', '2d').replace('3th', '3d').replace('11st', '11th').replace('12d', '12th').replace('13d', '13th'),
+                    'oc': f'{n}th Division ({kind})', 'tr': tr, 'ob': ob, 'f': ymstr(tr[0][0]), 'src': 'usoob'})
+    return out
+
+
+def corps_army_us(units, arm):
+    """同じ日に軍団と軍が並んで出てくる記述から、軍団 → 軍を組み立てる（多数決の概略）"""
+    C = collections.defaultdict(collections.Counter)
+    for u in units:
+        S = collections.defaultdict(list)
+        for ds, k, nm in u['sups']:
+            S[ds].append((k, nm))
+        for ds, L in S.items():
+            cs = [nm for k, nm in L if k == 'corps']
+            ar = [nm for k, nm in L if k == 'army']
+            if len(cs) == 1 and len(ar) == 1:
+                C[cs[0]][(ymstr(tdate(ds)), ar[0])] += 1
+    for c, cnt in C.items():
+        seq = sorted(cnt)
+        L = []
+        for ym, a in seq:
+            t = tdate(ym)
+            if not L or L[-1][1] != a:
+                L.append([t, a])
+        arm[c] = L
+
+
+def arm_for(divs, arm):
+    """上級部隊の名前（「仏第5軍」など）から、その国の総司令部への上下関係を補う"""
+    for d in divs:
+        for t, n in d['ob']:
+            if n in arm:
+                continue
+            nat = PRE2NAT.get(n[0])
+            if nat:
+                arm[n] = [[0, TOP[nat]]]
+
+
 # ---------------------------------------------------------------- 組み立て
 def finish(divs):
     for d in divs:
         tr = d['tr']
         d['b'] = tr[0][1]
         d['fl'] = tr[-1][1]
-        d['e'] = None
-        d['ek'] = None
+        d['e'] = d.pop('e_', None)
+        d['ek'] = 'disbanded' if d['e'] is not None else None
         last = tr[-1][0]
         d['a'] = d['ob'][-1][1] if d['ob'] else ''
         d.setdefault('cm', [])
@@ -267,7 +373,11 @@ def finish(divs):
         d['par'] = None
         d['w'] = ''
         nat = NATS[d['nt']]
-        d['s'] = f"{NAT_JA[nat]}軍。" + ('所在は『Histories of 251 Divisions』（米AEF情報部、1920）の本文から機械的に拾った概略' if d.get('src') == '251' else '')
+        SRC = {'251': '所在は『Histories of 251 Divisions』（米AEF情報部、1920）の本文から機械的に拾った概略',
+               'usoob': '所在と上級部隊は、米国の公刊『Order of Battle of the United States Land Forces in the World War』第2巻の「Record of Events」の文から機械的に拾った概略',
+               'frwiki': '所在と軍への配属は、仏語版ウィキペディアの記事（公刊戦史 AFGG 第10巻の師団の経過による）から機械的に拾った概略' + (f'。平時からの所属軍団は{d["org"]}' if d.get('org') else '')}
+        d['s'] = f"{NAT_JA[nat]}軍。" + SRC.get(d.get('src'), '')
+        d.pop('org', None)
     return divs
 
 
@@ -352,8 +462,19 @@ def main():
     de = json.load(open(ROOT + '/data/src/de251.json'))
     divs, D = build_de(de)
     arm = corps_army_de(D)
+    if os.path.exists(ROOT + '/data/src/fr.json'):
+        divs += build_fr(json.load(open(ROOT + '/data/src/fr.json')))
+    if os.path.exists(ROOT + '/data/src/us.json'):
+        U = json.load(open(ROOT + '/data/src/us.json'))
+        divs += build_us(U)
+        corps_army_us(U, arm)
+    arm_for(divs, arm)
     for n in NATS:
         arm.setdefault(TOP[n], [[0, SIDE[n]]])
+    for k in list(arm):  # 親としてだけ出てくる司令部（「英第4軍」など）にも上を補う
+        for t, par in arm[k]:
+            if par not in arm and PRE2NAT.get(par[:1]):
+                arm[par] = [[0, TOP[PRE2NAT[par[:1]]]]]
     arm['中央同盟国'] = [[0, ROOTHQ]]
     arm['連合国'] = [[0, ROOTHQ]]
     divs = finish(divs)

@@ -22,15 +22,17 @@ def build():
     import geonamescache
     I = {}
 
-    def add(n, lat, lon, cc, pop, name):
+    def add(n, lat, lon, cc, pop, name, adm=''):
         k = key(n)
         if len(k) < 3:
             return
         L = I.setdefault(k, [])
-        for x in L:
+        for j, x in enumerate(L):
             if abs(x[0] - lat) < 0.03 and abs(x[1] - lon) < 0.03:
+                if adm and not x[5]:
+                    L[j] = x[:5] + (key(adm),)
                 return
-        L.append((round(lat, 4), round(lon, 4), cc, pop, name))
+        L.append((round(lat, 4), round(lon, 4), cc, pop, name, key(adm) if adm else ''))
     for c in geonamescache.GeonamesCache(min_city_population=500).get_cities().values():
         if c['countrycode'] not in CC:
             continue
@@ -46,7 +48,7 @@ def build():
                 if len(p) < 11 or not p[9]:
                     continue
                 nm = re.sub(r'\s+(CEDEX.*|\d+)$', '', p[2]).strip()
-                add(nm, float(p[9]), float(p[10]), p[0], 0, nm)
+                add(nm, float(p[9]), float(p[10]), p[0], 0, nm, p[5])
     os.makedirs(os.path.dirname(PKL), exist_ok=True)
     pickle.dump(I, open(PKL, 'wb'))
     return I
@@ -59,11 +61,15 @@ def dist(a, b):
     return math.hypot(dx, dy)
 
 
-def lookup(I, name, near=None, maxkm=None, ccs=None):
-    """綴りから座標を引く。near=(lat,lon) があれば最も近い候補、なければ人口の多い候補"""
+def lookup(I, name, near=None, maxkm=None, ccs=None, adm=None):
+    """綴りから座標を引く。near=(lat,lon) があれば最も近い候補、なければ人口の多い候補。adm（県名など）で絞れるときは絞る"""
     L = I.get(key(name))
     if not L:
         return None
+    if adm:
+        L2 = [x for x in L if len(x) > 5 and x[5] == key(adm)]
+        if L2:
+            return L2[0]
     if ccs:
         L = [x for x in L if x[2] in ccs] or ([] if maxkm else L)
         if not L:
