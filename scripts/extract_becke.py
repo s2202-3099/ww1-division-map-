@@ -18,8 +18,101 @@ SUBNUM = {'NORTHUMBRIAN': [50], 'WEST LANCASHIRE': [55], 'LOWLAND': [52], 'HIGHL
           'SOUTH MIDLAND': [48], 'HOME COUNTIES': [44], 'WESSEX': [43], 'EAST ANGLIAN': [54], 'WELSH': [38, 53], '2ND LONDON': [47], '1ST LONDON': [56], 'LONDON': [56],
           '2ND/NORTHUMBRIAN': [63], '2ND/HIGHLAND': [64], '2ND/LOWLAND': [65], '2ND/EAST LANCASHIRE': [66], '2ND/HOME COUNTIES': [67], '2ND/WELSH': [68],
           '2ND/EAST ANGLIAN': [69], '2ND/WEST LANCASHIRE': [57], '2ND/NORTH MIDLAND': [59], '2ND/2ND LONDON': [60], '2ND/SOUTH MIDLAND': [61], '2ND/WEST RIDING': [62],
-          '2ND/WESSEX': [45], '2ND/1ST LONDON': [58], 'SCOTTISH': [9, 15], 'IRISH': [10, 16], 'LIGHT': [14, 20], 'WESTERN': [13, 19], 'EASTERN': [12, 18], 'NORTHERN': [17],
+          '2ND/WESSEX': [45], '2ND/1ST LONDON': [58], 'SCOTTISH': [9, 15], 'IRISH': [10, 16], 'LIGHT': [14, 20], 'WESTERN': [13, 19], 'EASTERN': [12, 18], 'NORTHERN': [11, 17],
           'ULSTER': [36], 'ROYAL NAVAL': [63], 'YEOMANRY': [74]}
+
+
+# 各部の師団の並び（見出しの OCR を、今の師団か次の師団かのどちらかに読み当てるため）
+ORDER = {
+    'p-1': [1, 2, 3, 4, 5, 6, 7, 8, 27, 28, 29],
+    'p-2-a': [42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 52],
+    'p-2-b': [57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75],
+    'p-3-a': [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26],
+    'pt3b': [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 63, 30, 33, 34, 35],
+}
+DIGMAP = str.maketrans({'I': '1', 'l': '1', 'i': '1', '!': '1', '|': '1', 'O': '0', 'o': '0', 'Q': '0', 'T': '7', 'A': '4', 's': '5', 'd': '5', 'S': '5'})
+
+
+def suffix(n):
+    return 'ST' if n % 10 == 1 and n != 11 else 'ND' if n % 10 == 2 and n != 12 else 'RD' if n % 10 == 3 and n != 13 else 'TH'
+
+
+def lead_digits(tok):
+    t = tok.strip(" '(\"").translate(DIGMAP)
+    m = re.match(r'\d+', t)
+    return m.group(0) if m else ''
+
+
+def normalize_heads(L, fname):
+    """柱（ページ見出し）の OCR 崩れ（Ist, 2np, 38RD, 281TH, 92ND (LOWLAND) など）を、今の師団か次の師団かに読み当てて正しい綴りに直す"""
+    part = next((k for k in ORDER if k in fname), None)
+    seq = ORDER.get(part, [])
+    idx = -1
+    out = []
+    for ln in L:
+        st = ln.strip()
+        if len(st) > 60 or not re.search(r'DIVISION\s*\.?$', st):
+            out.append(ln)
+            continue
+        if re.search(r'CAVALRY DIVISION', st):
+            if st.startswith('THE'):
+                n = 1
+            else:
+                d = lead_digits(st.split()[0])
+                n = int(d[0]) if d and d[0] in '12345' else None
+            out.append(f'{n}{suffix(n)} CAVALRY DIVISION' if n else ln)
+            continue
+        if 'MOUNTED DIVISION' in st:
+            if 'YEOMANRY' in st or '/' in st or 'enu' in st:
+                out.append('XX MOUNTED')  # 第2/第2乗馬師団などは本国の守備で、見出しとしては区切りだけにする
+                continue
+            d = lead_digits(st.split()[0])
+            n = int(d[0]) if d and d[0] in '124' else None
+            out.append(f'{n}{suffix(n)} MOUNTED DIVISION' if n else ln)
+            continue
+        if st.startswith('GUARDS') or not seq:
+            out.append(ln)
+            continue
+        tok = st.split()[0] if st.split()[0] != 'DIVISION' else ''
+        sm = re.search(r'\(([^)]*)\)', st)
+        sub = re.sub(r'[^A-Z0-9/ ]', '', (sm.group(1) if sm else '').upper().replace('2NN', '2ND').replace('2XN', '2ND').replace('2NV', '2ND').replace('2NP', '2ND').replace('2X0', '2ND').replace('IST', '1ST').replace('LST', '1ST')).strip()
+        sub = re.sub(r'\s*/\s*', '/', sub)
+        cur = seq[idx] if idx >= 0 else None
+        nxt = seq[idx + 1] if idx + 1 < len(seq) else None
+        pick = None
+        cand_sub = SUBNUM.get(sub)
+        if cand_sub:
+            if nxt in cand_sub and cur not in cand_sub:
+                pick = 'n'
+            elif cur in cand_sub:
+                pick = 'c'
+        if pick is None and tok:
+            d = lead_digits(tok)
+
+            def sc(v):
+                if v is None or not d:
+                    return 0
+                return 2 if d.startswith(str(v)) else (1 if d[0] == str(v)[0] else 0)
+            a, b = sc(cur), sc(nxt)
+            pv = seq[idx - 1] if idx >= 1 else None
+            if sc(pv) == 2 and a < 2 and b < 2:
+                idx -= 1  # 前の師団の頁に戻った（見出しを一度読み違えて先へ進んだとき）
+                pick = 'c'
+            elif b == 2 and a < 2:
+                pick = 'n'
+            elif a >= 1 and a >= b:
+                pick = 'c'
+            elif b == 1 and a == 0:
+                pick = 'n'
+        if pick == 'n':
+            idx += 1
+        if pick:
+            n = seq[idx]
+            paren = f' ({sm.group(1)})' if sm and cand_sub else ''
+            out.append(f'{n}{suffix(n)}{paren.upper()} DIVISION')
+        else:
+            out.append(ln)
+    return out
 
 
 def load_bn():
@@ -27,7 +120,9 @@ def load_bn():
     for line in open(ROOT + '/data/bn_battles.txt', encoding='utf-8'):
         if not line.strip() or line.startswith('#'):
             continue
-        y, pat, s, e, ll, ja = line.rstrip('\n').split('|')
+        P = line.rstrip('\n').split('|')
+        y, s, e, ll, ja = P[0], P[-4], P[-3], P[-2], P[-1]
+        pat = '|'.join(P[1:-4])  # 照合の正規表現は「|」を含んでよい
         la, lo = map(float, ll.split(','))
         B.append((int(y), re.compile(pat, re.I), s, e, la, lo, ja))
     return B
@@ -95,6 +190,8 @@ def div_name(h):
     for k, v in SUBJ.items():
         if k.lower() in sub.lower():
             sj = v
+    if kind == 'MOUNTED':
+        return f'mtd{n}', f'第{n}乗馬師団（ヨーマンリー）', 'cav', orig
     if kind:
         return f'cav{n}', f'第{n}騎兵師団', 'cav', orig
     if 'Naval' in sub:
@@ -114,7 +211,7 @@ def main():
     units = {}
     order = []
     for f in sys.argv[1:]:
-        L = open(f, encoding='utf-8').read().split('\n')
+        L = normalize_heads(open(f, encoding='utf-8').read().split('\n'), os.path.basename(f))
         cur = None
         year = None
         i = 0
@@ -156,7 +253,7 @@ def main():
                 cur = k
                 i += 1
                 continue
-            ym = re.match(r'^\s*(1914|1915|1916|1917|1918)\b[\s\W\w]{0,4}$', ln)
+            ym = re.match(r'^\s*["“”‘’\x27\W]{0,3}(1914|1915|1916|1917|1918)\b[\s\W\w]{0,4}$', ln)
             if ym and cur:
                 year = int(ym.group(1))
                 i += 1

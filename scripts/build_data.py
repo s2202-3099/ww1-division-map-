@@ -554,8 +554,9 @@ def finish(divs):
         nat = NATS[d['nt']]
         SRC = {'251': '所在は『Histories of 251 Divisions』（米AEF情報部、1920）の本文から機械的に拾った概略',
                'becke': '所在は、英国公刊戦史 Becke『Order of Battle of Divisions』に並ぶ戦闘への参加を、戦闘呼称委員会の呼称の期間・地点に当てた概略（戦闘と戦闘の間の所在は表さない）。上級部隊は同書の戦闘ごとの [軍団, 軍] による',
-               'grwar_ah': '開戦時の編制（師団と軍団）はルミャンツェフ『1914年8月の動員後のオーストリア＝ハンガリー軍の編制と構成の便覧』（grwar.ru）、軍団の軍への配属と8〜9月の所在は一般的な戦史による概略。' + d.get('garr', '') + '。1914年10月以降の所在はまだ収録していない',
-               'grwar_ru': '開戦時の編制（師団と軍団）と平時の司令部所在地はズヴェギンツォフ『1914年のロシア軍 詳細配置』（grwar.ru）、軍団の軍への配属と8〜9月の所在は一般的な戦史による概略。' + (d.get('garr', '') + '。' if d.get('garr') else '') + '1914年10月以降の所在はまだ収録していない',
+               'grwar_ah': '開戦時の編制（師団と軍団）はルミャンツェフ『1914年8月の動員後のオーストリア＝ハンガリー軍の編制と構成の便覧』（grwar.ru）。' + d.get('garr', '') + '。1914年10月以降は、独語版ウィキペディアの墺洪軍の各軍の記事などに載る日付つきの戦闘序列（多くは墺洪公刊戦史による）から、どの軍に属したかをたどり、その軍の戦区の前線沿いに並べた概略（実際の位置ではない）。戦闘序列と戦闘序列の間は前の配属のまま、最後の記録から1年で「未収録」とした',
+               'grwar_ru': '開戦時の編制（師団と軍団）と平時の司令部所在地はズヴェギンツォフ『1914年のロシア軍 詳細配置』（grwar.ru）。' + (d.get('garr', '') + '。' if d.get('garr') else '') + '1914年10月以降は、軍団の軍への配属の推移（露語版ウィキペディアの軍団・軍の記事）から師団の属した軍をたどり、その軍の戦区の前線沿いに並べた概略（実際の位置ではない）。記録の間は前の配属のまま、最後の記録から1年で「未収録」とした',
+               'enwiki_ot': '所在は、英語版ウィキペディアのオスマン軍の各軍団の記事に載る日付別の戦闘序列（Erickson『Ordered to Die』による）から、師団の属した軍団の戦域をたどり、戦域の代表点の周りに並べた概略（実際の位置ではない）。記録の間は前の配属のまま、最後の記録から1年で「未収録」とした',
                'enwiki_dom': f"{d.get('dom', '')}の師団。所在は英語版ウィキペディアの記事の本文に出る戦闘名を戦闘呼称委員会の呼称などに当てた概略（記事が触れた戦闘をそのまま拾うので、加わっていない戦闘が混じることがある）。軍団への配属は一般的な戦史による概略",
                'usoob': '所在と上級部隊は、米国の公刊『Order of Battle of the United States Land Forces in the World War』第2巻の「Record of Events」の文から機械的に拾った概略',
                'frwiki': '所在と軍への配属は、仏語版ウィキペディアの記事（公刊戦史 AFGG 第10巻の師団の経過による）から機械的に拾った概略' + (f'。平時からの所属軍団は{d["org"]}' if d.get('org') else '')}
@@ -664,7 +665,9 @@ def main():
                 continue
             divs.append({'id': 'gb_' + u['key'], 'nt': NATS.index('gb'), 'n': '英' + u['ja'], 't': u['t'], 'c': u['orig'], 'oc': u['orig'] + f"（{u['dom']}）", 'tr': tr,
                          'ob': [[tdate(a), n] for a, n in u['ob']], 'f': ymstr(tr[0][0]), 'src': 'enwiki_dom', 'dom': u['dom']})
-    for nat, f, src in (('ah', 'ah.json', 'grwar_ah'), ('ru', 'ru.json', 'grwar_ru')):
+    for nat, f, src in (('ah', 'ah2.json', 'grwar_ah'), ('ru', 'ru2.json', 'grwar_ru'), ('ot', 'ot.json', 'enwiki_ot')):
+        if not os.path.exists(ROOT + '/data/src/' + f):
+            f = f.replace('2.json', '.json')  # 開戦後の経過（make_wartime.py）がまだないときは開戦時だけ
         if os.path.exists(ROOT + '/data/src/' + f):
             X = json.load(open(ROOT + '/data/src/' + f))
             divs += build_simple(X['units'], nat, src)
