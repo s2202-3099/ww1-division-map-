@@ -10,7 +10,7 @@
 |---|---|---|
 | ドイツ | U.S. War Department, *Histories of Two Hundred and Fifty-One Divisions of the German Army* (1920)（Project Gutenberg #55620） | 248師団の経過を本文から機械的に抽出済み。上級部隊は1914年8月の動員時のみ |
 | フランス | *Les Armées françaises dans la Grande Guerre* 第10巻（仏語版ウィキペディアの各師団の記事を経由） | 138師団。経過と軍への配属の期間を抽出済み（`scripts/extract_frwiki.py`） |
-| イギリス帝国 | Becke, *Order of Battle of Divisions*（英国公刊戦史） | 未着手 |
+| イギリス帝国 | Becke, *Order of Battle of Divisions*（英国公刊戦史、archive.org の OCR） | 62師団。戦闘名を戦闘呼称委員会の呼称（`data/bn_battles.txt`）に当てて期間・地点と軍団・軍を抽出（`scripts/extract_becke.py`）。自治領・インドの師団は未着手 |
 | アメリカ | *Order of Battle of the United States Land Forces in the World War* 第2巻（archive.org の OCR） | 40師団。Record of Events の文から抽出。所在は疎ら（`scripts/extract_usoob.py`） |
 | ロシア | Русская армия в Великой войне（grwar.ru） | 未着手 |
 | オーストリア＝ハンガリー | *Österreich-Ungarns letzter Krieg* の戦闘序列 | 未着手 |
@@ -22,6 +22,7 @@
 pip install -r requirements.txt
 python3 scripts/extract_de251.py <55620-0.txt>   # 251 Divisions の本文 → data/src/de251.json
 python3 scripts/extract_frwiki.py <記事の生テキストのフォルダ>   # 仏語版ウィキペディアの師団記事 → data/src/fr.json
+python3 scripts/extract_becke.py <Becke の OCR>…    # 英 Becke → data/src/gb.json
 python3 scripts/extract_usoob.py <v2.txt>        # 米公刊戦闘序列第2巻の OCR → data/src/us.json
 python3 front/make_front.py                      # 勢力圏・前線 → front/front.json
 python3 front/borders.py                         # 1914年の国境 → template/borders.txt

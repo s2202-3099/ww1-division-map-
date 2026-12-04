@@ -324,6 +324,42 @@ def build_us(units, nat='us'):
     return out
 
 
+def build_gb(units, nat='gb'):
+    out = []
+    for u in units:
+        if u['key'].startswith('cav') and int(u['key'][3:]) > 5:
+            continue
+        tr = rows_to_tr(u['rows'])
+        if not tr:
+            continue
+        ob = []
+        for ds, c, a in u['sups']:
+            n = c or a
+            if not n or (ob and ob[-1][1] == n):
+                continue
+            ob.append([tdate(ds), n])
+        if not ob:
+            ob = [[tr[0][0], '英・上級部隊の記録なし']]
+        out.append({'id': f"{nat}_{u['key']}", 'nt': NATS.index(nat), 'n': '英' + u['ja'], 't': u['t'], 'c': u['orig'], 'oc': u['orig'], 'tr': tr, 'ob': ob,
+                    'f': ymstr(tr[0][0]), 'src': 'becke'})
+    return out
+
+
+def corps_army_gb(units, arm):
+    C = collections.defaultdict(collections.Counter)
+    for u in units:
+        for ds, c, a in u['sups']:
+            if c and a:
+                C[c][(ymstr(tdate(ds)), a)] += 1
+    for c, cnt in C.items():
+        L = []
+        for ym, a in sorted(cnt):
+            t = tdate(ym)
+            if not L or L[-1][1] != a:
+                L.append([t, a])
+        arm[c] = L
+
+
 def corps_army_us(units, arm):
     """同じ日に軍団と軍が並んで出てくる記述から、軍団 → 軍を組み立てる（多数決の概略）"""
     C = collections.defaultdict(collections.Counter)
@@ -374,6 +410,7 @@ def finish(divs):
         d['w'] = ''
         nat = NATS[d['nt']]
         SRC = {'251': '所在は『Histories of 251 Divisions』（米AEF情報部、1920）の本文から機械的に拾った概略',
+               'becke': '所在は、英国公刊戦史 Becke『Order of Battle of Divisions』に並ぶ戦闘への参加を、戦闘呼称委員会の呼称の期間・地点に当てた概略（戦闘と戦闘の間の所在は表さない）。上級部隊は同書の戦闘ごとの [軍団, 軍] による',
                'usoob': '所在と上級部隊は、米国の公刊『Order of Battle of the United States Land Forces in the World War』第2巻の「Record of Events」の文から機械的に拾った概略',
                'frwiki': '所在と軍への配属は、仏語版ウィキペディアの記事（公刊戦史 AFGG 第10巻の師団の経過による）から機械的に拾った概略' + (f'。平時からの所属軍団は{d["org"]}' if d.get('org') else '')}
         d['s'] = f"{NAT_JA[nat]}軍。" + SRC.get(d.get('src'), '')
@@ -468,6 +505,10 @@ def main():
         U = json.load(open(ROOT + '/data/src/us.json'))
         divs += build_us(U)
         corps_army_us(U, arm)
+    if os.path.exists(ROOT + '/data/src/gb.json'):
+        G = json.load(open(ROOT + '/data/src/gb.json'))
+        divs += build_gb(G)
+        corps_army_gb(G, arm)
     arm_for(divs, arm)
     for n in NATS:
         arm.setdefault(TOP[n], [[0, SIDE[n]]])
